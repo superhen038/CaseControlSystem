@@ -1,0 +1,18 @@
+{
+  "name": "無人機測繪進度管制系統",
+  "short_name": "測繪管制",
+  "description": "單機多案件無人機測繪進度管制與自訂拍攝模式行動 Web GIS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%2338bdf8' stroke-width='24' opacity='0.45'/%3E%3Ccircle cx='256' cy='256' r='88' fill='none' stroke='%2338bdf8' stroke-width='24'/%3E%3Ccircle cx='256' cy='256' r='32' fill='%2338bdf8'/%3E%3Cline x1='256' y1='48' x2='256' y2='128' stroke='%2338bdf8' stroke-width='24' stroke-linecap='round'/%3E%3Cline x1='256' y1='384' x2='256' y2='464' stroke='%2338bdf8' stroke-width='24' stroke-linecap='round'/%3E%3Cline x1='48' y1='256' x2='128' y2='256' stroke='%2338bdf8' stroke-width='24' stroke-linecap='round'/%3E%3Cline x1='384' y1='256' x2='464' y2='256' stroke='%2338bdf8' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
