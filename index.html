@@ -437,6 +437,10 @@
                 <input id="chkShowGap" type="checkbox" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
                 <span>待飛缺口</span>
               </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-fuchsia-800 cursor-pointer select-none bg-fuchsia-50/70 hover:bg-fuchsia-100/70 px-2.5 py-1.5 rounded-lg border border-fuchsia-200" title="高亮標示「其他模式已有登錄、但特定模式漏掉」的不一致落差區塊">
+                <input id="chkShowDiscrepancy" type="checkbox" class="rounded border-fuchsia-300 text-fuchsia-600 focus:ring-fuchsia-500" />
+                <span>模式落差區</span>
+              </label>
               <select id="selBasemap" aria-label="切換底圖" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
                 <option value="imagery">衛星影像</option>
                 <option value="street">街道地圖</option>
@@ -479,6 +483,7 @@
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border-2 border-white bg-slate-700 inline-block"></span>分區</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/65 border border-rose-600 inline-block"></span>不用飛區</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/35 border border-dashed border-amber-500 inline-block"></span>待飛缺口</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-fuchsia-500/50 border border-fuchsia-600 inline-block"></span>模式落差區</span>
           </div>
           <span id="mapStatusText" class="text-[11px] font-medium text-slate-500 truncate">顯示中：全部模式</span>
         </div>
@@ -526,10 +531,34 @@
                 <h2 id="matrixTitle" class="text-sm font-bold text-slate-900">分區 × 拍攝模式完成度</h2>
                 <p class="text-xs text-slate-500">點選任一模式名稱可在地圖上單獨檢視該層進度與缺口</p>
               </div>
-              <button id="btnMatrixManageModes" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 text-xs font-semibold transition">
-                <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
-                <span>設定模式</span>
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button id="btnOpenAuditModal" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200 text-fuchsia-800 text-xs font-semibold transition">
+                  <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
+                  <span id="lblMatrixAuditBtn">勾稽檢查</span>
+                </button>
+                <button id="btnMatrixManageModes" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 text-xs font-semibold transition">
+                  <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                  <span>設定模式</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Automatic Discrepancy / Omission Alert Banner -->
+            <div id="matrixAuditBanner" class="hidden rounded-xl border border-fuchsia-300 bg-fuchsia-50/85 p-3 space-y-2">
+              <div class="flex items-start gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-fuchsia-600 shrink-0 mt-0.5"></i>
+                <div class="text-xs text-fuchsia-950 leading-relaxed flex-1">
+                  <span id="matrixAuditBannerText" class="font-semibold">偵測到部分飛行區塊未涵蓋全部拍攝模式</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pl-6">
+                <button id="btnBannerShowDiscrepancy" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-fuchsia-100 border border-fuchsia-300 text-fuchsia-800 text-[11px] font-bold transition">
+                  地圖高亮落差區
+                </button>
+                <button id="btnBannerOpenAudit" type="button" class="px-2.5 py-1 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-bold transition">
+                  開啟勾稽表一鍵補齊 →
+                </button>
+              </div>
             </div>
 
             <!-- Dynamic Matrix Table -->
@@ -581,6 +610,12 @@
                 <div id="flightLayerCheckboxGroup" class="rounded-lg border border-slate-200 bg-white p-2.5 space-y-2.5">
                   <!-- Dynamically populated from activeProject.modes -->
                 </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-slate-600">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input id="chkGuardPartialModes" type="checkbox" checked class="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                    <span>漏勾防呆提醒（未勾滿全部模式時先確認，並自動記住上次勾選）</span>
+                  </label>
+                </div>
               </div>
 
               <div>
@@ -599,7 +634,13 @@
             <!-- Flight History List -->
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">已登錄飛行紀錄 (<span id="flightListCount">0</span>)</h3>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">已登錄飛行紀錄 (<span id="flightListCount">0</span>)</h3>
+                  <button id="btnFlightsOpenAudit" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200 text-fuchsia-700 text-[11px] font-semibold transition">
+                    <i data-lucide="file-check-2" class="w-3 h-3"></i>
+                    <span>勾稽補齊</span>
+                  </button>
+                </div>
                 <select id="selFlightFilter" aria-label="篩選拍攝模式" class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-slate-700 max-w-[200px]">
                   <option value="all">顯示全部模式</option>
                 </select>
@@ -786,7 +827,7 @@
 
   <!-- Desktop Footer -->
   <footer class="hidden lg:block bg-white border-t border-slate-200 py-2.5 px-4 text-center text-xs text-slate-500">
-    無人機測繪進度管制系統 v4.6（單機／雲端雙模式・多案件・自訂拍攝模式・可調頂點行動版）
+    無人機測繪進度管制系統 v4.7（單機／雲端雙模式・多案件・自訂模式・自動勾稽防呆行動版）
   </footer>
 
   <!-- ========================================================= -->
@@ -1396,7 +1437,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v4.6)</span>
+            <span>更新版本 (v4.7)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -1436,6 +1477,87 @@
 
       <div class="flex justify-end pt-1">
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100" data-target="modalCloudConflict">暫時取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Block × Mode Audit & One-Click Backfill Center -->
+  <div id="modalAudit" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-5xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="file-check-2" class="w-5 h-5 text-fuchsia-600"></i>
+          <span>飛行區塊 × 拍攝模式 勾稽檢查與一鍵補齊</span>
+        </h3>
+        <button type="button" class="modal-close p-1 rounded-lg hover:bg-slate-200 text-slate-500" data-target="modalAudit">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Audit Filter & Bulk Backfill Toolbar -->
+      <div class="px-5 py-3 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnAuditFilterIncomplete" type="button" class="px-3 py-1.5 rounded-lg font-bold bg-fuchsia-600 text-white transition">
+            僅顯示有缺漏區塊 (<span id="lblAuditIncompleteCnt">0</span>)
+          </button>
+          <button id="btnAuditFilterAll" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+            全部飛行區塊 (<span id="lblAuditTotalCnt">0</span>)
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="hidden sm:inline text-[11px] text-slate-500">點擊表格內「＋補登」即可將該區塊直接補進漏勾的模式</span>
+          <button id="btnAuditBackfillAll" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1 transition">
+            <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+            <span>全部缺漏一鍵補齊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Audit Matrix Table -->
+      <div class="p-4 overflow-auto scrollbar-thin flex-1">
+        <div id="auditTableWrap" class="rounded-xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead id="auditTableHead" class="bg-slate-100 text-slate-700 font-semibold"></thead>
+            <tbody id="auditTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="auditSummaryFoot" class="text-slate-600">系統依多邊形座標範圍與面積自動歸戶比對</span>
+        <button type="button" class="modal-close px-4 py-1.5 rounded-lg font-semibold bg-slate-900 text-white" data-target="modalAudit">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Partial Mode Selection Anti-Omission Guard -->
+  <div id="modalPartialModeGuard" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-amber-300 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-100 text-amber-700">
+          <i data-lucide="list-checks" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 id="partialGuardTitle" class="text-base font-bold text-slate-900">防漏勾提醒：未勾選全部拍攝模式</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">為避免外業回報漏勾模式導致各層完成度不一致，請確認本次登錄範圍要套用的模式：</p>
+        </div>
+      </div>
+
+      <div id="partialGuardDetailBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-2"></div>
+
+      <div class="space-y-2">
+        <button id="btnGuardSelectAllAndProceed" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          <div id="lblGuardAllBtn" class="text-xs font-bold">① 改為「全選全部拍攝模式」並直接登錄</div>
+          <div class="text-[11px] text-emerald-100 mt-0.5">若本次飛行其實已完成全部模式、只是剛才忘記全勾，點此直接補齊免重傳</div>
+        </button>
+        <button id="btnGuardKeepPartialAndProceed" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white transition">
+          <div id="lblGuardPartialBtn" class="text-xs font-bold">② 確定只登錄目前已勾選的模式</div>
+          <div class="text-[11px] text-sky-100 mt-0.5">本次確實僅執行部分拍攝模式</div>
+        </button>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="btnGuardCancel" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">取消</button>
       </div>
     </div>
   </div>
@@ -1898,6 +2020,9 @@
           updatedAt: new Date().toISOString(),
           activeMapLayer: 'all',
           showGapOverlay: false,
+          showDiscrepancyOverlay: false,
+          guardPartialUpload: true,
+          selectedUploadModeIds: null,
           masterBoundary: null,
           masterBoundaryName: '',
           modes: [],
@@ -2140,8 +2265,82 @@
       }
 
       // ==========================================
-      // 6. Core Project Calculation Engine (Dynamic Zones × Dynamic Modes - NFZ)
+      // 6. Core Project Calculation & Audit Engine (Dynamic Zones × Dynamic Modes - NFZ)
       // ==========================================
+      function geometrySignature(feat) {
+        if (!feat || !feat.geometry) return 'empty';
+        const b = computeBbox(feat);
+        const a = areaKm2(feat);
+        return [
+          b[0].toFixed(4), b[1].toFixed(4), b[2].toFixed(4), b[3].toFixed(4), a.toFixed(4)
+        ].join('|');
+      }
+
+      function computeAuditGroups(proj) {
+        const groupsMap = new Map();
+        const validModeIds = new Set(proj.modes.map(m => m.id));
+
+        proj.flights.forEach(f => {
+          if (!f || !f.feature) return;
+          if (proj.modes.length > 0 && !validModeIds.has(f.layerId)) return;
+          const sig = geometrySignature(f.feature);
+          let g = groupsMap.get(sig);
+          if (!g) {
+            const center = computeCenter(f.feature);
+            const hitZones = proj.zones.filter(z => {
+              if (!z.feature) return false;
+              if (pointInFeature(center, z.feature)) return true;
+              const inter = safeIntersect(z.feature, f.feature);
+              return inter && areaKm2(inter) >= 0.0005;
+            }).map(z => z.name);
+
+            g = {
+              sig,
+              feature: f.feature,
+              areaKm2: areaKm2(f.feature),
+              date: f.date || '',
+              pilotsSet: new Set(),
+              note: '',
+              zonesLabel: hitZones.length > 0 ? hitZones.join('・') : '總區範圍',
+              activeByMode: new Map(),
+              inactiveByMode: new Map(),
+              sampleFlight: f
+            };
+            groupsMap.set(sig, g);
+          }
+          if (f.date && (!g.date || f.date > g.date)) g.date = f.date;
+          if (f.pilot) g.pilotsSet.add(f.pilot);
+          if (!g.note && f.note) g.note = f.note;
+
+          const bucket = f.active ? g.activeByMode : g.inactiveByMode;
+          if (!bucket.has(f.layerId)) bucket.set(f.layerId, []);
+          bucket.get(f.layerId).push(f);
+        });
+
+        const list = Array.from(groupsMap.values()).map(g => {
+          const coveredModeIds = proj.modes.filter(m => (g.activeByMode.get(m.id) || []).length > 0).map(m => m.id);
+          const missingModeIds = proj.modes.filter(m => (g.activeByMode.get(m.id) || []).length === 0).map(m => m.id);
+          return {
+            sig: g.sig,
+            feature: g.feature,
+            areaKm2: g.areaKm2,
+            date: g.date,
+            pilot: Array.from(g.pilotsSet).join('、') || '飛手',
+            note: g.note,
+            zonesLabel: g.zonesLabel,
+            activeByMode: g.activeByMode,
+            inactiveByMode: g.inactiveByMode,
+            sampleFlight: g.sampleFlight,
+            coveredCount: coveredModeIds.length,
+            missingModeIds,
+            isIncomplete: proj.modes.length > 1 && coveredModeIds.length > 0 && missingModeIds.length > 0
+          };
+        });
+
+        list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        return list;
+      }
+
       function computeProjectStats(proj) {
         const activeNfzFeatures = proj.nfzList.filter(n => n.active && n.feature).map(n => n.feature);
         const nfzUnion = unionMany(activeNfzFeatures);
@@ -2226,6 +2425,49 @@
         const projectSumPct = proj.modes.reduce((sum, m) => sum + (layerStats[m.id].totalPct || 0), 0);
         const projectOverallPct = modeCount > 0 ? (projectSumPct / modeCount) : 0;
 
+        const auditGroups = computeAuditGroups(proj);
+        const incompleteGroups = auditGroups.filter(g => g.isIncomplete);
+        const incompleteBlockCount = incompleteGroups.length;
+
+        // Discrepancy calculation: areas flown in >= 1 mode vs missing in specific/all modes
+        const modeUnionList = proj.modes.map(m => layerStats[m.id].unionFeat).filter(Boolean);
+        const rawAnyFlightUnion = unionMany(modeUnionList);
+        const anyModeEffUnion = (allEffUnion && rawAnyFlightUnion && hasTurf())
+          ? safeIntersect(allEffUnion, rawAnyFlightUnion)
+          : rawAnyFlightUnion;
+
+        let allDiscrepancyFeat = null;
+        if (modeCount > 1 && anyModeEffUnion && incompleteBlockCount > 0) {
+          proj.modes.forEach(m => {
+            if (hasTurf()) {
+              const rawDisc = safeDifference(anyModeEffUnion, layerStats[m.id].unionFeat);
+              layerStats[m.id].discrepancyFeat = (rawDisc && areaKm2(rawDisc) >= 0.0001) ? rawDisc : null;
+            } else {
+              const missingHere = incompleteGroups.filter(g => g.missingModeIds.includes(m.id)).map(g => g.feature);
+              layerStats[m.id].discrepancyFeat = unionMany(missingHere);
+            }
+          });
+
+          if (hasTurf()) {
+            if (modeUnionList.length < modeCount) {
+              allDiscrepancyFeat = areaKm2(anyModeEffUnion) >= 0.0001 ? anyModeEffUnion : null;
+            } else {
+              let allInter = modeUnionList[0];
+              for (let i = 1; i < modeUnionList.length && allInter; i++) {
+                allInter = safeIntersect(allInter, modeUnionList[i]);
+              }
+              const rawAllDisc = safeDifference(anyModeEffUnion, allInter);
+              allDiscrepancyFeat = (rawAllDisc && areaKm2(rawAllDisc) >= 0.0001) ? rawAllDisc : null;
+            }
+          } else {
+            allDiscrepancyFeat = unionMany(incompleteGroups.map(g => g.feature));
+          }
+        } else {
+          proj.modes.forEach(m => { layerStats[m.id].discrepancyFeat = null; });
+        }
+
+        const discrepancyKm2 = areaKm2(allDiscrepancyFeat);
+
         // Cache lightweight summary onto project for instant multi-project dashboard rendering
         proj._summary = {
           overallPct: projectOverallPct,
@@ -2234,13 +2476,16 @@
           zoneCount: proj.zones.length,
           modeCount: proj.modes.length,
           flightCount: proj.flights.filter(f => f.active).length,
-          nfzCount: proj.nfzList.filter(n => n.active).length
+          nfzCount: proj.nfzList.filter(n => n.active).length,
+          incompleteBlockCount
         };
 
         return {
           hasMaster, masterRawKm2, masterEffKm2,
           nfzUnion, nfzTotalKm2: areaKm2(nfzUnion),
           zoneStats, layerStats, allEffUnion,
+          anyModeEffUnion, allDiscrepancyFeat, discrepancyKm2,
+          auditGroups, incompleteBlockCount,
           totalRawKm2: projectRawKm2,
           totalEffKm2: projectEffKm2,
           projectOverallPct
@@ -2492,6 +2737,7 @@
         flights: L.layerGroup().addTo(map),
         nfz: L.layerGroup().addTo(map),
         gap: L.layerGroup().addTo(map),
+        discrepancy: L.layerGroup().addTo(map),
         highlight: L.layerGroup().addTo(map),
         userLocation: L.layerGroup().addTo(map),
         draw: L.layerGroup().addTo(map)
@@ -2503,6 +2749,7 @@
         mapGroups.flights.clearLayers();
         mapGroups.nfz.clearLayers();
         mapGroups.gap.clearLayers();
+        mapGroups.discrepancy.clearLayers();
         mapGroups.highlight.clearLayers();
         if (!proj || !computed) return;
 
@@ -2613,6 +2860,49 @@
               </div>
             `);
             gjGap.addTo(mapGroups.gap);
+          }
+        }
+
+        // 3.5 Mode Discrepancy Overlay (areas flown in >=1 mode but missing in other mode(s))
+        if (proj.showDiscrepancyOverlay && proj.modes.length > 1) {
+          const discFeat = proj.activeMapLayer === 'all'
+            ? computed.allDiscrepancyFeat
+            : (computed.layerStats[proj.activeMapLayer] ? computed.layerStats[proj.activeMapLayer].discrepancyFeat : null);
+          if (discFeat) {
+            const gjDisc = L.geoJSON(discFeat, {
+              style: { color: '#c026d3', weight: 2.8, dashArray: '6, 4', fillColor: '#e879f9', fillOpacity: 0.45 }
+            });
+            gjDisc.on('click', function (ev) {
+              if (drawMode) return;
+              const clickPt = [ev.latlng.lng, ev.latlng.lat];
+              const hitFlights = proj.flights.filter(f => f.active && f.feature && pointInFeature(clickPt, f.feature));
+              const coveredSet = new Set(hitFlights.map(f => f.layerId));
+              const coveredModes = proj.modes.filter(m => coveredSet.has(m.id));
+              const missingModes = proj.modes.filter(m => !coveredSet.has(m.id));
+              const srcFlight = hitFlights[0] || null;
+              const srcSig = srcFlight ? geometrySignature(srcFlight.feature) : '';
+
+              const missingNames = missingModes.map(m => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">${escapeXml(getModeShortLabel(m))}</span>`).join(' ');
+              const coveredNames = coveredModes.map(m => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold">${escapeXml(getModeShortLabel(m))}</span>`).join(' ');
+
+              const popupHtml = `
+                <div class="text-xs space-y-2 min-w-[230px] max-w-[290px]">
+                  <div class="font-bold text-fuchsia-800 flex items-center justify-between">
+                    <span>⚡ 模式落差區診斷</span>
+                    <span class="text-[11px] text-slate-500">總落差 ${areaKm2(discFeat).toFixed(3)} km²</span>
+                  </div>
+                  ${coveredModes.length > 0 ? `<div><div class="text-[11px] text-slate-500 mb-0.5">此處已登錄模式 (${coveredModes.length})：</div><div class="flex flex-wrap gap-1">${coveredNames}</div></div>` : ''}
+                  ${missingModes.length > 0 ? `<div><div class="text-[11px] text-rose-700 font-semibold mb-0.5">此處缺漏模式 (${missingModes.length})：</div><div class="flex flex-wrap gap-1">${missingNames}</div></div>` : ''}
+                  ${srcFlight ? `<div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded p-1.5">來源區塊：<b>${escapeXml(srcFlight.date)}｜${escapeXml(srcFlight.pilot)}</b><br/>${escapeXml(srcFlight.note || '無備註')}（${areaKm2(srcFlight.feature).toFixed(3)} km²）</div>` : ''}
+                  <div class="pt-1 flex flex-col gap-1.5">
+                    ${(srcSig && missingModes.length > 0) ? `<button type="button" data-popup-backfill-sig="${escapeXml(srcSig)}" class="w-full py-1.5 px-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs transition">✨ 一鍵將此區塊補齊至缺漏模式</button>` : ''}
+                    <button type="button" data-popup-open-audit="1" class="w-full py-1 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition">開啟完整勾稽矩陣表 →</button>
+                  </div>
+                </div>
+              `;
+              L.popup({ maxWidth: 310 }).setLatLng(ev.latlng).setContent(popupHtml).openOn(map);
+            });
+            gjDisc.addTo(mapGroups.discrepancy);
           }
         }
 
@@ -2953,6 +3243,64 @@
         openModal('modalDrawSave');
       });
 
+      let pendingPartialGuardHandler = null;
+
+      function promptPartialModeGuardIfNeeded(proj, selectedLayerIds, onConfirmedWithLayerIds) {
+        if (proj.guardPartialUpload !== false && proj.modes.length > 1 && selectedLayerIds.length < proj.modes.length) {
+          const selSet = new Set(selectedLayerIds);
+          const pickedModes = proj.modes.filter(m => selSet.has(m.id));
+          const missedModes = proj.modes.filter(m => !selSet.has(m.id));
+
+          document.getElementById('partialGuardTitle').textContent =
+            `防漏勾確認：僅勾選 ${pickedModes.length} / ${proj.modes.length} 個拍攝模式`;
+          document.getElementById('partialGuardDetailBox').innerHTML = `
+            <div>
+              <div class="text-[11px] font-semibold text-emerald-800 mb-1">✅ 目前已勾選（${pickedModes.length} 項）：</div>
+              <div class="flex flex-wrap gap-1">${pickedModes.map(m => `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[11px] font-semibold">${escapeXml(getModeShortLabel(m))}</span>`).join('')}</div>
+            </div>
+            <div class="pt-1.5 border-t border-slate-200">
+              <div class="text-[11px] font-semibold text-amber-800 mb-1">⚠️ 本次未勾選（${missedModes.length} 項）：</div>
+              <div class="flex flex-wrap gap-1">${missedModes.map(m => `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-bold">${escapeXml(getModeShortLabel(m))}</span>`).join('')}</div>
+            </div>
+          `;
+          document.getElementById('lblGuardAllBtn').textContent = `① 改為「全選全部 ${proj.modes.length} 個模式」並直接登錄`;
+          document.getElementById('lblGuardPartialBtn').textContent = `② 確定只登錄目前已勾選的 ${pickedModes.length} 個模式`;
+
+          pendingPartialGuardHandler = onConfirmedWithLayerIds;
+          openModal('modalPartialModeGuard');
+          return;
+        }
+        onConfirmedWithLayerIds(selectedLayerIds);
+      }
+
+      document.getElementById('btnGuardSelectAllAndProceed').addEventListener('click', function () {
+        const proj = getActiveProject();
+        const cb = pendingPartialGuardHandler;
+        pendingPartialGuardHandler = null;
+        closeModal('modalPartialModeGuard');
+        if (!proj || typeof cb !== 'function') return;
+        const allIds = proj.modes.map(m => m.id);
+        proj.selectedUploadModeIds = allIds;
+        document.querySelectorAll('input[name="flightLayerChk"]').forEach(el => { el.checked = true; });
+        cb(allIds);
+      });
+
+      document.getElementById('btnGuardKeepPartialAndProceed').addEventListener('click', function () {
+        const proj = getActiveProject();
+        const cb = pendingPartialGuardHandler;
+        pendingPartialGuardHandler = null;
+        closeModal('modalPartialModeGuard');
+        if (!proj || typeof cb !== 'function') return;
+        const curIds = getSelectedFlightLayerIds();
+        proj.selectedUploadModeIds = curIds;
+        cb(curIds);
+      });
+
+      document.getElementById('btnGuardCancel').addEventListener('click', function () {
+        pendingPartialGuardHandler = null;
+        closeModal('modalPartialModeGuard');
+      });
+
       document.getElementById('btnConfirmDrawSave').addEventListener('click', function () {
         const proj = getActiveProject();
         if (!pendingDrawnFeature || !proj) return;
@@ -2982,16 +3330,26 @@
             }
             selectedLayerIds = [proj.modes[0].id];
           }
+          const drawnFeat = pendingDrawnFeature.feature;
           const dateVal = document.getElementById('inpFlightDate').value || todayStr();
           const pilotVal = document.getElementById('inpFlightPilot').value.trim() || '飛手本人';
-          selectedLayerIds.forEach((lid, idx) => {
-            proj.flights.unshift({
-              id: 'flt_' + Date.now() + '_' + idx,
-              date: dateVal, pilot: pilotVal, layerId: lid,
-              note: note || name, active: true, feature: pendingDrawnFeature.feature
+          pendingDrawnFeature = null;
+          closeModal('modalDrawSave');
+          stopDrawMode();
+
+          promptPartialModeGuardIfNeeded(proj, selectedLayerIds, function (finalIds) {
+            finalIds.forEach((lid, idx) => {
+              proj.flights.unshift({
+                id: 'flt_' + Date.now() + '_' + idx,
+                date: dateVal, pilot: pilotVal, layerId: lid,
+                note: note || name, active: true, feature: drawnFeat
+              });
             });
+            touchProject(proj);
+            refreshWorkspace();
+            showToast(`已新增手繪飛行範圍至 ${finalIds.length} 個拍攝模式`, 'success');
           });
-          showToast(`已新增手繪飛行範圍至 ${selectedLayerIds.length} 個拍攝模式`, 'success');
+          return;
         }
         touchProject(proj);
         const savedFeat = pendingDrawnFeature.feature;
@@ -3362,6 +3720,8 @@
         bar.innerHTML = html;
 
         document.getElementById('chkShowGap').checked = Boolean(proj.showGapOverlay);
+        const chkDisc = document.getElementById('chkShowDiscrepancy');
+        if (chkDisc) chkDisc.checked = Boolean(proj.showDiscrepancyOverlay);
 
         let statusLabel = '';
         if (proj.modes.length === 0) {
@@ -3370,10 +3730,11 @@
           statusLabel = proj.showGapOverlay
             ? `全部 ${proj.modes.length} 層（缺口預覽：${getModeShortLabel(proj.modes[0])}）`
             : `顯示中：全部 ${proj.modes.length} 個拍攝模式`;
+          if (proj.showDiscrepancyOverlay) statusLabel += ' ＋ 模式落差區';
         } else {
           const m = proj.modes.find(x => x.id === proj.activeMapLayer);
           const cnt = computed.layerStats[proj.activeMapLayer] ? computed.layerStats[proj.activeMapLayer].flightCount : 0;
-          statusLabel = `顯示中：${getModeFullLabel(m)}（${cnt} 筆）${proj.showGapOverlay ? ' ＋ 待飛缺口' : ''}`;
+          statusLabel = `顯示中：${getModeFullLabel(m)}（${cnt} 筆）${proj.showGapOverlay ? ' ＋ 待飛缺口' : ''}${proj.showDiscrepancyOverlay ? ' ＋ 模式落差區' : ''}`;
         }
         document.getElementById('mapStatusText').textContent = statusLabel;
       }
@@ -3382,6 +3743,42 @@
         const proj = getActiveProject();
         if (!proj || !computed) return;
         document.getElementById('matrixTitle').textContent = `分區 × ${proj.modes.length} 種拍攝模式完成度`;
+
+        // Update Audit button & Discrepancy Alert Banner
+        const incCnt = computed.incompleteBlockCount || 0;
+        const discKm2 = computed.discrepancyKm2 || 0;
+        const lblAuditBtn = document.getElementById('lblMatrixAuditBtn');
+        const btnAudit = document.getElementById('btnOpenAuditModal');
+        const banner = document.getElementById('matrixAuditBanner');
+        const bannerText = document.getElementById('matrixAuditBannerText');
+        const btnShowDisc = document.getElementById('btnBannerShowDiscrepancy');
+
+        if (lblAuditBtn && btnAudit) {
+          if (incCnt > 0) {
+            lblAuditBtn.textContent = `勾稽 (${incCnt} 缺漏)`;
+            btnAudit.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold shadow-sm transition';
+          } else if (proj.flights.filter(f => f.active).length > 0 && proj.modes.length > 1) {
+            lblAuditBtn.textContent = '✓ 模式一致';
+            btnAudit.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition';
+          } else {
+            lblAuditBtn.textContent = '勾稽檢查';
+            btnAudit.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200 text-fuchsia-800 text-xs font-semibold transition';
+          }
+        }
+
+        if (banner && bannerText) {
+          if (proj.modes.length > 1 && (incCnt > 0 || discKm2 >= 0.0005)) {
+            banner.classList.remove('hidden');
+            bannerText.textContent = incCnt > 0
+              ? `進度勾稽提醒：偵測到 ${incCnt} 個飛行區塊未勾滿全部 ${proj.modes.length} 個模式（各模式落差面積約 ${discKm2.toFixed(3)} km²），可能有漏勾或漏傳！`
+              : `進度勾稽提醒：各拍攝模式已完成範圍存在約 ${discKm2.toFixed(3)} km² 落差，可開啟落差高亮或勾稽表檢查。`;
+            if (btnShowDisc) {
+              btnShowDisc.textContent = proj.showDiscrepancyOverlay ? '✓ 已開啟地圖落差區' : '地圖高亮落差區';
+            }
+          } else {
+            banner.classList.add('hidden');
+          }
+        }
 
         const thead = document.getElementById('matrixTableHead');
         thead.innerHTML = `<tr>
@@ -3458,8 +3855,14 @@
         const proj = getActiveProject();
         if (!proj) return;
 
-        // Preserve previously checked mode IDs if still valid
-        const prevChecked = new Set(getSelectedFlightLayerIds());
+        const chkGuard = document.getElementById('chkGuardPartialModes');
+        if (chkGuard) chkGuard.checked = proj.guardPartialUpload !== false;
+
+        // Restore saved mode selection for this project (or current DOM selection)
+        const domChecked = getSelectedFlightLayerIds();
+        const savedList = Array.isArray(proj.selectedUploadModeIds) ? proj.selectedUploadModeIds : domChecked;
+        const prevChecked = new Set(savedList);
+
         const quickBar = document.getElementById('flightQuickPickBar');
         const tags = Array.from(new Set(proj.modes.map(m => m.tag).filter(Boolean))).slice(0, 4);
         quickBar.innerHTML = `
@@ -3474,13 +3877,14 @@
         } else {
           const grouped = groupModesOrdered(proj.modes);
           const hasGroups = grouped.some(g => g.group);
-          const shouldDefaultFirst = prevChecked.size === 0 || !proj.modes.some(m => prevChecked.has(m.id));
+          const hasValidSaved = Array.isArray(proj.selectedUploadModeIds) && proj.modes.some(m => prevChecked.has(m.id));
+          const shouldDefaultAll = !hasValidSaved && domChecked.length === 0;
           chkWrap.innerHTML = grouped.map((g, gIdx) => `
             <div class="${gIdx > 0 ? 'pt-2 border-t border-slate-100' : ''}">
               ${hasGroups ? `<div class="text-[11px] font-bold text-slate-500 mb-1.5">${escapeXml(g.group || '一般模式')}（${g.items.length} 項）</div>` : ''}
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-                ${g.items.map((m, idx) => {
-                  const isChecked = shouldDefaultFirst ? (gIdx === 0 && idx === 0) : prevChecked.has(m.id);
+                ${g.items.map((m) => {
+                  const isChecked = shouldDefaultAll ? true : prevChecked.has(m.id);
                   return `<label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-sky-50/60 cursor-pointer select-none">
                     <input type="checkbox" name="flightLayerChk" value="${escapeXml(m.id)}" ${isChecked ? 'checked' : ''} class="rounded border-slate-300 text-sky-600 focus:ring-sky-500 shrink-0" />
                     <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${m.color}"></span>
@@ -4217,6 +4621,13 @@
         refreshWorkspace();
       });
 
+      document.getElementById('chkShowDiscrepancy').addEventListener('change', function () {
+        const proj = getActiveProject();
+        if (!proj) return;
+        proj.showDiscrepancyOverlay = this.checked;
+        refreshWorkspace();
+      });
+
       document.getElementById('selBasemap').addEventListener('change', function () {
         if (this.value === 'imagery') {
           map.removeLayer(streetTile);
@@ -4425,6 +4836,22 @@
         return Array.from(document.querySelectorAll('input[name="flightLayerChk"]:checked')).map(el => el.value);
       }
 
+      function persistSelectedFlightModes() {
+        const proj = getActiveProject();
+        if (!proj) return;
+        proj.selectedUploadModeIds = getSelectedFlightLayerIds();
+        saveWorkspace(true);
+      }
+
+      document.getElementById('flightLayerCheckboxGroup').addEventListener('change', persistSelectedFlightModes);
+
+      document.getElementById('chkGuardPartialModes').addEventListener('change', function () {
+        const proj = getActiveProject();
+        if (!proj) return;
+        proj.guardPartialUpload = this.checked;
+        saveWorkspace(true);
+      });
+
       document.getElementById('flightQuickPickBar').addEventListener('click', function (e) {
         const proj = getActiveProject();
         const btn = e.target.closest('[data-flight-pick]');
@@ -4439,6 +4866,7 @@
             el.checked = Boolean(m && m.tag === tag);
           }
         });
+        persistSelectedFlightModes();
       });
 
       async function handleFlightFiles(fileList) {
@@ -4449,38 +4877,309 @@
           showToast('請至少勾選 1 個拍攝模式再匯入 KML/KMZ', 'error');
           return;
         }
-        const dateVal = document.getElementById('inpFlightDate').value || todayStr();
-        const pilotVal = document.getElementById('inpFlightPilot').value.trim() || '飛手本人';
-        const noteVal = document.getElementById('inpFlightNote').value.trim();
-
-        let fileSuccessCount = 0, recordAddedCount = 0;
+        // Read & parse KML/KMZ files into memory first so user doesn't lose file handles if modal opens!
+        const parsedItems = [];
         for (let i = 0; i < fileList.length; i++) {
           try {
             const feats = await parseFileToFeatures(fileList[i]);
             const merged = unionMany(feats.map(x => x.feature));
-            if (merged) {
-              fileSuccessCount++;
-              selectedLayerIds.forEach((lid, idx) => {
-                proj.flights.unshift({
-                  id: 'flt_' + Date.now() + '_' + i + '_' + idx,
-                  date: dateVal, pilot: pilotVal, layerId: lid,
-                  note: noteVal || fileList[i].name, active: true, feature: merged
-                });
-                recordAddedCount++;
-              });
-            }
+            if (merged) parsedItems.push({ fileName: fileList[i].name, feature: merged });
           } catch (err) {
             showToast(`讀取 ${fileList[i].name} 失敗：${err.message}`, 'error');
           }
         }
-        if (recordAddedCount > 0) {
-          proj.activeMapLayer = selectedLayerIds.length === 1 ? selectedLayerIds[0] : 'all';
-          touchProject(proj);
-          refreshWorkspace();
-          zoomToFeature(proj.flights[0].feature, false);
-          showToast(`成功匯入 ${fileSuccessCount} 份檔案至 ${selectedLayerIds.length} 個拍攝模式（共 ${recordAddedCount} 筆）`, 'success');
-        }
+        if (parsedItems.length === 0) return;
+
+        const dateVal = document.getElementById('inpFlightDate').value || todayStr();
+        const pilotVal = document.getElementById('inpFlightPilot').value.trim() || '飛手本人';
+        const noteVal = document.getElementById('inpFlightNote').value.trim();
+
+        promptPartialModeGuardIfNeeded(proj, selectedLayerIds, function (finalLayerIds) {
+          proj.selectedUploadModeIds = finalLayerIds;
+          let recordAddedCount = 0;
+          parsedItems.forEach((item, i) => {
+            finalLayerIds.forEach((lid, idx) => {
+              proj.flights.unshift({
+                id: 'flt_' + Date.now() + '_' + i + '_' + idx,
+                date: dateVal, pilot: pilotVal, layerId: lid,
+                note: noteVal || item.fileName, active: true,
+                feature: JSON.parse(JSON.stringify(item.feature))
+              });
+              recordAddedCount++;
+            });
+          });
+          if (recordAddedCount > 0) {
+            proj.activeMapLayer = finalLayerIds.length === 1 ? finalLayerIds[0] : 'all';
+            touchProject(proj);
+            refreshWorkspace();
+            zoomToFeature(proj.flights[0].feature, false);
+            showToast(`成功匯入 ${parsedItems.length} 份檔案至 ${finalLayerIds.length} 個拍攝模式（共 ${recordAddedCount} 筆）`, 'success');
+          }
+        });
       }
+
+      // ==========================================
+      // 18.2 Block × Mode Audit & One-Click Backfill Center
+      // ==========================================
+      let auditFilterMode = 'incomplete'; // 'incomplete' | 'all'
+
+      function openAuditModal() {
+        const proj = getActiveProject();
+        if (!proj || !computed) return;
+        auditFilterMode = (computed.incompleteBlockCount > 0) ? 'incomplete' : 'all';
+        renderAuditModal();
+        openModal('modalAudit');
+      }
+
+      function renderAuditModal() {
+        const proj = getActiveProject();
+        if (!proj || !computed) return;
+        const groups = computed.auditGroups || [];
+        const incGroups = groups.filter(g => g.isIncomplete);
+
+        document.getElementById('lblAuditIncompleteCnt').textContent = String(incGroups.length);
+        document.getElementById('lblAuditTotalCnt').textContent = String(groups.length);
+
+        const btnInc = document.getElementById('btnAuditFilterIncomplete');
+        const btnAll = document.getElementById('btnAuditFilterAll');
+        const btnFillAll = document.getElementById('btnAuditBackfillAll');
+
+        btnInc.className = auditFilterMode === 'incomplete'
+          ? 'px-3 py-1.5 rounded-lg font-bold bg-fuchsia-600 text-white transition'
+          : 'px-3 py-1.5 rounded-lg font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition';
+        btnAll.className = auditFilterMode === 'all'
+          ? 'px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white transition'
+          : 'px-3 py-1.5 rounded-lg font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition';
+
+        if (btnFillAll) {
+          btnFillAll.disabled = incGroups.length === 0;
+          btnFillAll.classList.toggle('opacity-40', incGroups.length === 0);
+        }
+
+        const thead = document.getElementById('auditTableHead');
+        const tbody = document.getElementById('auditTableBody');
+        thead.innerHTML = `<tr>
+          <th class="py-2.5 px-3 border-b border-slate-200 min-w-[200px]">飛行區塊（日期／人員／分區）</th>
+          ${proj.modes.map(m => `<th class="py-2.5 px-2 text-center border-b border-slate-200 whitespace-nowrap">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${m.color}"></span>${escapeXml(getModeShortLabel(m))}</span>
+          </th>`).join('')}
+          <th class="py-2.5 px-2.5 text-right border-b border-slate-200 whitespace-nowrap">操作</th>
+        </tr>`;
+
+        const shown = auditFilterMode === 'incomplete' ? incGroups : groups;
+        const colSpan = proj.modes.length + 2;
+
+        if (groups.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-10 text-center text-slate-400">本案尚無任何飛行紀錄可供勾稽比對。</td></tr>`;
+        } else if (shown.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-10 text-center text-emerald-700 font-semibold">🎉 太棒了！目前所有飛行區塊在 ${proj.modes.length} 個拍攝模式皆已完整對齊，無任何缺漏區塊。</td></tr>`;
+        } else {
+          tbody.innerHTML = shown.map(g => {
+            const cells = proj.modes.map(m => {
+              const actList = g.activeByMode.get(m.id) || [];
+              const inactList = g.inactiveByMode.get(m.id) || [];
+              if (actList.length > 0) {
+                return `<td class="py-2 px-1.5 text-center">
+                  <button type="button" data-audit-remove="${escapeXml(g.sig)}" data-audit-mode="${escapeXml(m.id)}" title="已登錄 ${actList.length} 筆（點擊可取消此模式紀錄）" class="px-2 py-1 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px] whitespace-nowrap transition">
+                    ✓ 已登錄${actList.length > 1 ? ' ×' + actList.length : ''}
+                  </button>
+                </td>`;
+              }
+              if (inactList.length > 0) {
+                return `<td class="py-2 px-1.5 text-center">
+                  <button type="button" data-audit-reenable="${escapeXml(g.sig)}" data-audit-mode="${escapeXml(m.id)}" title="此模式有已停用紀錄，點擊重新啟用" class="px-2 py-1 rounded-md bg-slate-200 hover:bg-sky-100 text-slate-700 font-semibold text-[11px] whitespace-nowrap transition">
+                    啟用舊紀錄
+                  </button>
+                </td>`;
+              }
+              return `<td class="py-2 px-1.5 text-center">
+                <button type="button" data-audit-fill="${escapeXml(g.sig)}" data-audit-mode="${escapeXml(m.id)}" title="點擊將此區塊直接補登至「${escapeXml(getModeFullLabel(m))}」" class="px-2 py-1 rounded-md border border-dashed border-amber-400 bg-amber-50 hover:bg-amber-400 hover:text-slate-950 text-amber-800 font-bold text-[11px] whitespace-nowrap transition">
+                  ＋ 補登
+                </button>
+              </td>`;
+            }).join('');
+
+            return `<tr class="hover:bg-slate-50/80 transition ${g.isIncomplete ? 'bg-fuchsia-50/20' : ''}">
+              <td class="py-2.5 px-3">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-slate-900">${escapeXml(g.date || '無日期')}</span>
+                  <span class="text-[11px] text-slate-500">${escapeXml(g.pilot)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-semibold">${escapeXml(g.zonesLabel)}</span>
+                </div>
+                <div class="text-[11px] text-slate-600 truncate max-w-[230px]" title="${escapeXml(g.note || '')}">${escapeXml(g.note || '未填備註')}（<b>${g.areaKm2.toFixed(3)} km²</b>）</div>
+              </td>
+              ${cells}
+              <td class="py-2.5 px-2.5 text-right whitespace-nowrap space-x-1">
+                ${g.isIncomplete ? `<button type="button" data-audit-fill-row="${escapeXml(g.sig)}" class="px-2 py-1 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-bold transition">補齊 (${g.missingModeIds.length})</button>` : '<span class="text-[11px] text-emerald-600 font-semibold">完整</span>'}
+                <button type="button" data-audit-zoom="${escapeXml(g.sig)}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">定位</button>
+              </td>
+            </tr>`;
+          }).join('');
+        }
+
+        const totalMissingCells = incGroups.reduce((s, g) => s + g.missingModeIds.length, 0);
+        document.getElementById('auditSummaryFoot').textContent =
+          incGroups.length > 0
+            ? `共歸戶 ${groups.length} 個獨立區塊，其中 ${incGroups.length} 個區塊合計缺少 ${totalMissingCells} 項模式紀錄`
+            : `共歸戶 ${groups.length} 個獨立區塊，全數拍攝模式皆已對齊一致`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function backfillBlockToModes(proj, group, modeIds) {
+        if (!proj || !group || !modeIds || modeIds.length === 0) return 0;
+        let added = 0;
+        modeIds.forEach((mId, idx) => {
+          const existingAct = group.activeByMode.get(mId) || [];
+          if (existingAct.length > 0) return;
+          const existingInact = group.inactiveByMode.get(mId) || [];
+          if (existingInact.length > 0) {
+            existingInact[0].active = true;
+            added++;
+            return;
+          }
+          proj.flights.unshift({
+            id: 'flt_audit_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+            date: group.date || todayStr(),
+            pilot: group.sampleFlight ? group.sampleFlight.pilot : group.pilot,
+            layerId: mId,
+            note: (group.note ? group.note + ' ' : '') + '[勾稽補登]',
+            active: true,
+            feature: JSON.parse(JSON.stringify(group.feature))
+          });
+          added++;
+        });
+        return added;
+      }
+
+      document.getElementById('btnOpenAuditModal').addEventListener('click', openAuditModal);
+      document.getElementById('btnBannerOpenAudit').addEventListener('click', openAuditModal);
+      document.getElementById('btnFlightsOpenAudit').addEventListener('click', openAuditModal);
+
+      document.getElementById('btnBannerShowDiscrepancy').addEventListener('click', function () {
+        const proj = getActiveProject();
+        if (!proj) return;
+        proj.showDiscrepancyOverlay = !proj.showDiscrepancyOverlay;
+        refreshWorkspace(true);
+        if (proj.showDiscrepancyOverlay && isMobileViewport()) setMobileTab('map');
+        showToast(proj.showDiscrepancyOverlay ? '已在地圖以亮洋紅色標示「模式落差區」，點擊落差塊可一鍵補齊！' : '已關閉地圖模式落差區標示', 'info');
+      });
+
+      document.getElementById('btnAuditFilterIncomplete').addEventListener('click', function () {
+        auditFilterMode = 'incomplete';
+        renderAuditModal();
+      });
+      document.getElementById('btnAuditFilterAll').addEventListener('click', function () {
+        auditFilterMode = 'all';
+        renderAuditModal();
+      });
+
+      document.getElementById('btnAuditBackfillAll').addEventListener('click', function () {
+        const proj = getActiveProject();
+        if (!proj || !computed) return;
+        const incGroups = (computed.auditGroups || []).filter(g => g.isIncomplete);
+        if (incGroups.length === 0) return;
+        const totalMissing = incGroups.reduce((s, g) => s + g.missingModeIds.length, 0);
+        openConfirmDialog({
+          tone: 'emerald',
+          title: `確定一鍵補齊全部 ${incGroups.length} 個缺漏區塊？`,
+          message: `系統將自動為這 ${incGroups.length} 個區塊補登缺少的 ${totalMissing} 筆拍攝模式紀錄，使所有已飛區塊在 ${proj.modes.length} 個模式達成一致。`,
+          okText: '確定全部補齊',
+          onConfirm: () => {
+            let count = 0;
+            incGroups.forEach(g => { count += backfillBlockToModes(proj, g, g.missingModeIds); });
+            touchProject(proj);
+            refreshWorkspace();
+            auditFilterMode = 'all';
+            renderAuditModal();
+            showToast(`已成功一鍵補齊 ${count} 筆缺漏模式紀錄！`, 'success');
+          }
+        });
+      });
+
+      document.getElementById('auditTableBody').addEventListener('click', function (e) {
+        const proj = getActiveProject();
+        if (!proj || !computed) return;
+        const btnFill = e.target.closest('[data-audit-fill]');
+        const btnReenable = e.target.closest('[data-audit-reenable]');
+        const btnRemove = e.target.closest('[data-audit-remove]');
+        const btnFillRow = e.target.closest('[data-audit-fill-row]');
+        const btnZoom = e.target.closest('[data-audit-zoom]');
+
+        if (btnFill || btnReenable) {
+          const el = btnFill || btnReenable;
+          const sig = el.getAttribute(btnFill ? 'data-audit-fill' : 'data-audit-reenable');
+          const mId = el.getAttribute('data-audit-mode');
+          const g = (computed.auditGroups || []).find(x => x.sig === sig);
+          if (g && mId) {
+            backfillBlockToModes(proj, g, [mId]);
+            touchProject(proj);
+            refreshWorkspace();
+            renderAuditModal();
+            const mDef = proj.modes.find(m => m.id === mId);
+            showToast(`已補登「${getModeShortLabel(mDef)}」（${g.date}）`, 'success');
+          }
+        } else if (btnFillRow) {
+          const sig = btnFillRow.getAttribute('data-audit-fill-row');
+          const g = (computed.auditGroups || []).find(x => x.sig === sig);
+          if (g && g.missingModeIds.length > 0) {
+            const added = backfillBlockToModes(proj, g, g.missingModeIds);
+            touchProject(proj);
+            refreshWorkspace();
+            renderAuditModal();
+            showToast(`已將此區塊補齊 ${added} 個缺漏模式！`, 'success');
+          }
+        } else if (btnRemove) {
+          const sig = btnRemove.getAttribute('data-audit-remove');
+          const mId = btnRemove.getAttribute('data-audit-mode');
+          const g = (computed.auditGroups || []).find(x => x.sig === sig);
+          const mDef = proj.modes.find(m => m.id === mId);
+          if (!g || !mId) return;
+          const actList = g.activeByMode.get(mId) || [];
+          openConfirmDialog({
+            tone: 'rose',
+            title: `移除此區塊的「${getModeFullLabel(mDef)}」紀錄？`,
+            message: `將刪除此區塊（${g.date}｜${g.areaKm2.toFixed(3)} km²）在該模式下的 ${actList.length} 筆紀錄（其他模式的紀錄不受影響）。`,
+            okText: '確定移除',
+            onConfirm: () => {
+              const delIds = new Set(actList.map(f => f.id));
+              proj.flights = proj.flights.filter(f => !delIds.has(f.id));
+              touchProject(proj);
+              refreshWorkspace();
+              renderAuditModal();
+              showToast('已移除該模式的區塊紀錄', 'info');
+            }
+          });
+        } else if (btnZoom) {
+          const sig = btnZoom.getAttribute('data-audit-zoom');
+          const g = (computed.auditGroups || []).find(x => x.sig === sig);
+          if (g && g.sampleFlight) {
+            closeModal('modalAudit');
+            focusFlightOnMap(g.sampleFlight);
+          }
+        }
+      });
+
+      // Delegated listener for Map Discrepancy Popup actions
+      document.addEventListener('click', function (e) {
+        const btnPopFill = e.target.closest('[data-popup-backfill-sig]');
+        const btnPopAudit = e.target.closest('[data-popup-open-audit]');
+        if (btnPopFill) {
+          const proj = getActiveProject();
+          if (!proj || !computed) return;
+          const sig = btnPopFill.getAttribute('data-popup-backfill-sig');
+          const g = (computed.auditGroups || []).find(x => x.sig === sig);
+          if (g && g.missingModeIds.length > 0) {
+            const added = backfillBlockToModes(proj, g, g.missingModeIds);
+            map.closePopup();
+            touchProject(proj);
+            refreshWorkspace();
+            showToast(`已從地圖落差區一鍵補齊 ${added} 個缺漏模式！`, 'success');
+          }
+        } else if (btnPopAudit) {
+          map.closePopup();
+          openAuditModal();
+        }
+      });
 
       document.getElementById('btnDrawFlight').addEventListener('click', () => startDrawMode('flight'));
       document.getElementById('selFlightFilter').addEventListener('change', renderFlightHistoryListOnly);
@@ -6324,11 +7023,11 @@
             mapEl.removeAttribute('style');
             mapEl.removeAttribute('tabindex');
           }
-          ['#mapLayerFilterBar', '#matrixTableHead', '#matrixTableBody', '#matrixTableFoot', '#zoneSummaryGrid', '#flightListContainer', '#zoneSetupList', '#nfzListContainer', '#modeListContainer', '#dashProjectGrid', '#toastContainer'].forEach(sel => {
+          ['#mapLayerFilterBar', '#matrixTableHead', '#matrixTableBody', '#matrixTableFoot', '#zoneSummaryGrid', '#flightListContainer', '#zoneSetupList', '#nfzListContainer', '#modeListContainer', '#dashProjectGrid', '#auditTableHead', '#auditTableBody', '#toastContainer'].forEach(sel => {
             const el = clone.querySelector(sel);
             if (el) el.innerHTML = '';
           });
-          ['#modalBackup', '#modalGap', '#modalDrawSave', '#modalEditNfz', '#modalEditZone', '#modalConfirmAction', '#modalCloudConflict', '#modalEditFlight', '#modalExportKmz', '#modalProjectForm', '#modalModeForm', '#modalDeleteMode', '#modalMobileExport', '#modalSaveTemplate'].forEach(sel => {
+          ['#modalBackup', '#modalGap', '#modalDrawSave', '#modalEditNfz', '#modalEditZone', '#modalConfirmAction', '#modalCloudConflict', '#modalEditFlight', '#modalExportKmz', '#modalProjectForm', '#modalModeForm', '#modalDeleteMode', '#modalMobileExport', '#modalSaveTemplate', '#modalAudit', '#modalPartialModeGuard'].forEach(sel => {
             const m = clone.querySelector(sel);
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
           });
