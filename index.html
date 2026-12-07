@@ -215,13 +215,26 @@
     }
     .leaflet-popup-content-wrapper,
     .leaflet-popup-tip {
-      background: rgba(255, 255, 255, 0.92) !important;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(255, 255, 255, 0.34) !important;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
     }
     .leaflet-popup-content-wrapper {
-      border: 1px solid rgba(203, 213, 225, 0.8);
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18) !important;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.16) !important;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.98), 0 0 3px rgba(255, 255, 255, 1), 0 0 1px #ffffff;
+      cursor: grab;
+    }
+    .leaflet-popup-content-wrapper:active {
+      cursor: grabbing;
+    }
+    .leaflet-popup-content {
+      margin: 9px 12px !important;
+    }
+    .leaflet-popup:hover .leaflet-popup-content-wrapper,
+    .leaflet-popup:hover .leaflet-popup-tip {
+      background: rgba(255, 255, 255, 0.88) !important;
     }
     .pb-safe {
       padding-bottom: calc(var(--safe-bottom) + 0.35rem);
@@ -887,7 +900,7 @@
 
   <!-- Desktop Footer -->
   <footer class="hidden lg:block bg-white border-t border-slate-200 py-2.5 px-4 text-center text-xs text-slate-500">
-    無人機測繪進度管制系統 v4.8（單機／雲端雙模式・多案件・自訂模式・自動勾稽・即點座標行動版）
+    無人機測繪進度管制系統 v4.9（單機／雲端雙模式・多案件・自訂模式・自動勾稽・透視座標行動版）
   </footer>
 
   <!-- ========================================================= -->
@@ -1497,7 +1510,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v4.8)</span>
+            <span>更新版本 (v4.9)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -2932,54 +2945,99 @@
         if (activeWrap) activeWrap.classList.add('hidden');
       }
 
+      function findNorthernmostAnchor(feat) {
+        let bestLat = -Infinity;
+        let bestLng = 0;
+        let found = false;
+        getAllPolygons(feat).forEach(rings => {
+          if (rings && rings[0]) {
+            rings[0].forEach(pt => {
+              if (pt[1] > bestLat) {
+                bestLat = pt[1];
+                bestLng = pt[0];
+                found = true;
+              }
+            });
+          }
+        });
+        if (found) return [bestLat, bestLng];
+        const c = computeCenter(feat);
+        return [c[1], c[0]];
+      }
+
+      // Allow dragging any open Leaflet popup aside without interfering with buttons, links, or scroll lists
+      map.on('popupopen', function (ev) {
+        const popup = ev && ev.popup;
+        const el = popup && typeof popup.getElement === 'function' ? popup.getElement() : null;
+        if (!el || el._dragBound || typeof L.DomUtil === 'undefined') return;
+        el._dragBound = true;
+        let dragging = false, startX = 0, startY = 0, origPos = null;
+
+        el.addEventListener('pointerdown', function (e) {
+          if (e.button && e.button !== 0) return;
+          if (e.target.closest('button, a, input, select, textarea, .overflow-y-auto, .leaflet-popup-close-button')) return;
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          origPos = L.DomUtil.getPosition(el) || L.point(0, 0);
+          if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (_) {} }
+          e.stopPropagation();
+        });
+        el.addEventListener('pointermove', function (e) {
+          if (!dragging || !origPos) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+            const tip = el.querySelector('.leaflet-popup-tip-container');
+            if (tip) tip.style.opacity = '0.2';
+          }
+          L.DomUtil.setPosition(el, L.point(origPos.x + dx, origPos.y + dy));
+          e.stopPropagation();
+        });
+        const endDrag = function (e) {
+          if (!dragging) return;
+          dragging = false;
+          if (el.releasePointerCapture && e && e.pointerId !== undefined) {
+            try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+          }
+        };
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      });
+
       function buildPopupCoordFooterHtml(lat, lng) {
         const decStr = formatDecimalCoord(lat, lng);
-        const dmsStr = formatDmsCoord(lat, lng);
         const mapsUrl = buildGoogleMapsUrl(lat, lng);
-        const earthUrl = buildGoogleEarthUrl(lat, lng);
         return `
-          <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1.5">
-            <div class="flex items-center justify-between gap-1.5">
-              <span class="text-[11px] font-semibold text-slate-500">📍 點選座標</span>
-              <span class="font-mono text-[10px] text-slate-400">${escapeXml(dmsStr)}</span>
-            </div>
-            <div class="font-mono font-bold text-xs text-slate-900 bg-slate-100/90 px-2 py-1 rounded border border-slate-200 select-all">${escapeXml(decStr)}</div>
-            <div class="flex flex-wrap items-center gap-1">
-              <button type="button" data-copy-coord="${escapeXml(decStr)}" class="px-2 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition">複製座標</button>
-              <a href="${escapeXml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold transition">Google Maps ↗</a>
-              <a href="${escapeXml(earthUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold transition">Earth ↗</a>
-            </div>
+          <div class="mt-1.5 pt-1.5 border-t border-slate-300/60 flex flex-wrap items-center justify-between gap-1">
+            <span class="font-mono font-bold text-[11px] text-slate-900 select-all" title="點選座標（底部座標列亦顯示度分秒與 Earth 連結）">📍 ${escapeXml(decStr)}</span>
+            <span class="inline-flex items-center gap-1">
+              <button type="button" data-copy-coord="${escapeXml(decStr)}" class="px-1.5 py-0.5 rounded bg-sky-600/90 hover:bg-sky-600 text-white text-[10px] font-bold transition" style="text-shadow:none">複製</button>
+              <a href="${escapeXml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-white/75 hover:bg-white border border-slate-300 text-slate-800 text-[10px] font-semibold transition">Maps↗</a>
+            </span>
           </div>
         `;
       }
 
       function openStandaloneCoordPopup(lat, lng) {
         const decStr = formatDecimalCoord(lat, lng);
-        const dmsStr = formatDmsCoord(lat, lng);
         const locInfo = describePointLocation(lat, lng);
         const mapsUrl = buildGoogleMapsUrl(lat, lng);
         const earthUrl = buildGoogleEarthUrl(lat, lng);
         const html = `
-          <div class="text-xs space-y-2 min-w-[225px] max-w-[280px]">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">📍 點選位置座標</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${locInfo.isNfz ? 'bg-rose-100 text-rose-800' : 'bg-sky-100 text-sky-800'}">${escapeXml(locInfo.badge)}</span>
+          <div class="text-xs space-y-1 min-w-[205px]">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="font-mono font-bold text-xs text-slate-950 select-all">📍 ${escapeXml(decStr)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${locInfo.isNfz ? 'bg-rose-100/85 text-rose-900' : 'bg-sky-100/85 text-sky-900'}">${escapeXml(locInfo.badge)}</span>
             </div>
-            <div class="space-y-1">
-              <div class="font-mono font-bold text-xs text-slate-900 bg-slate-100 px-2 py-1.5 rounded-lg border border-slate-200 select-all">${escapeXml(decStr)}</div>
-              <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
-                <span class="font-mono">${escapeXml(dmsStr)}</span>
-                <button type="button" data-copy-dms="${escapeXml(dmsStr)}" class="text-sky-600 hover:underline font-semibold">複製度分秒</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-1 pt-0.5">
-              <button type="button" data-copy-coord="${escapeXml(decStr)}" class="py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] text-center transition">複製座標</button>
-              <a href="${escapeXml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[11px] text-center transition">Maps ↗</a>
-              <a href="${escapeXml(earthUrl)}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[11px] text-center transition">Earth ↗</a>
+            <div class="flex items-center gap-1">
+              <button type="button" data-copy-coord="${escapeXml(decStr)}" class="px-2 py-0.5 rounded bg-sky-600/90 hover:bg-sky-600 text-white font-bold text-[11px] transition" style="text-shadow:none">複製座標</button>
+              <a href="${escapeXml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-white/75 hover:bg-white border border-slate-300 text-slate-800 font-semibold text-[11px] transition">Maps ↗</a>
+              <a href="${escapeXml(earthUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-white/75 hover:bg-white border border-slate-300 text-slate-800 font-semibold text-[11px] transition">Earth ↗</a>
             </div>
           </div>
         `;
-        L.popup({ maxWidth: 300 }).setLatLng([lat, lng]).setContent(html).openOn(map);
+        L.popup({ maxWidth: 270, offset: [0, -10] }).setLatLng([lat, lng]).setContent(html).openOn(map);
       }
 
       function renderMap() {
@@ -3010,7 +3068,7 @@
                 ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
               </div>
             `;
-            L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(html).openOn(map);
+            L.popup({ maxWidth: 290, offset: [0, -10] }).setLatLng(ev.latlng).setContent(html).openOn(map);
           });
           mLayer.addTo(mapGroups.zones);
         }
@@ -3036,7 +3094,7 @@
                 ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
               </div>
             `;
-            L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(html).openOn(map);
+            L.popup({ maxWidth: 290, offset: [0, -10] }).setLatLng(ev.latlng).setContent(html).openOn(map);
           });
           layer.addTo(mapGroups.zones);
           try {
@@ -3095,7 +3153,7 @@
                 ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
               </div>
             `;
-            L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(popupHtml).openOn(map);
+            L.popup({ maxWidth: 290, offset: [0, -10] }).setLatLng(ev.latlng).setContent(popupHtml).openOn(map);
           });
           gj.addTo(mapGroups.flights);
         });
@@ -3120,7 +3178,7 @@
                   ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
                 </div>
               `;
-              L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(html).openOn(map);
+              L.popup({ maxWidth: 290, offset: [0, -10] }).setLatLng(ev.latlng).setContent(html).openOn(map);
             });
             gjGap.addTo(mapGroups.gap);
           }
@@ -3166,7 +3224,7 @@
                   ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
                 </div>
               `;
-              L.popup({ maxWidth: 310 }).setLatLng(ev.latlng).setContent(popupHtml).openOn(map);
+              L.popup({ maxWidth: 300, offset: [0, -10] }).setLatLng(ev.latlng).setContent(popupHtml).openOn(map);
             });
             gjDisc.addTo(mapGroups.discrepancy);
           }
@@ -3196,7 +3254,7 @@
                 ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
               </div>
             `;
-            L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(html).openOn(map);
+            L.popup({ maxWidth: 290, offset: [0, -10] }).setLatLng(ev.latlng).setContent(html).openOn(map);
           });
           gjNfz.addTo(mapGroups.nfz);
         });
@@ -5549,7 +5607,16 @@
 
         setTimeout(() => {
           map.invalidateSize();
-          zoomToFeature(flt.feature, false);
+          try {
+            const bbox = computeBbox(flt.feature);
+            map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], {
+              paddingTopLeft: [36, 130],
+              paddingBottomRight: [36, 36],
+              maxZoom: 16
+            });
+          } catch (e) {
+            zoomToFeature(flt.feature, false);
+          }
           const modeDef = proj.modes.find(m => m.id === flt.layerId);
           const badgeColor = modeDef ? modeDef.color : '#64748b';
           const badgeLabel = modeDef ? getModeFullLabel(modeDef) : '已移除模式';
@@ -5559,23 +5626,20 @@
           L.geoJSON(flt.feature, { style: { color: '#facc15', weight: 5.5, opacity: 1, fillColor: '#fde047', fillOpacity: 0.28, interactive: false } }).addTo(mapGroups.highlight);
 
           const center = computeCenter(flt.feature);
-          updateClickedCoordState(center[1], center[0], true);
+          const topAnchor = findNorthernmostAnchor(flt.feature);
+          updateClickedCoordState(center[1], center[0], false);
           const popupHtml = `
-            <div class="text-xs space-y-1.5 min-w-[210px]">
-              <div class="flex items-center gap-1.5">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold text-white" style="background:${badgeColor}">${escapeXml(badgeLabel)}</span>
-                <span class="text-[11px] font-semibold ${flt.active ? 'text-emerald-600' : 'text-slate-400'}">${flt.active ? '啟用中' : '已停用'}</span>
+            <div class="text-xs space-y-1 min-w-[200px]">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold text-white" style="background:${badgeColor};text-shadow:none">${escapeXml(badgeLabel)}</span>
+                <button type="button" data-open-edit-flight="${escapeXml(flt.id)}" class="text-[11px] font-bold text-sky-700 hover:underline">編輯 →</button>
               </div>
-              <div class="font-bold text-slate-900 text-sm">${escapeXml(flt.date)}｜${escapeXml(flt.pilot)}</div>
-              <div class="text-slate-600">${escapeXml(flt.note || '未填寫備註')}</div>
-              <div class="text-slate-600">單筆面積：<b>${aKm2.toFixed(3)} km²</b></div>
-              <div class="pt-1 border-t border-slate-100 flex justify-end">
-                <button type="button" data-open-edit-flight="${escapeXml(flt.id)}" class="text-[11px] font-semibold text-sky-600 hover:underline">修改此筆紀錄 →</button>
-              </div>
+              <div class="font-bold text-slate-950 text-xs">${escapeXml(flt.date)}｜${escapeXml(flt.pilot)}（${aKm2.toFixed(3)} km²）</div>
+              <div class="text-slate-800 text-[11px] truncate">${escapeXml(flt.note || '未填寫備註')}</div>
               ${buildPopupCoordFooterHtml(center[1], center[0])}
             </div>
           `;
-          const popup = L.popup({ maxWidth: 280 }).setLatLng([center[1], center[0]]).setContent(popupHtml).openOn(map);
+          const popup = L.popup({ maxWidth: 275, offset: [0, -6] }).setLatLng(topAnchor).setContent(popupHtml).openOn(map);
           activeFocusPopup = popup;
           popup.on('remove', function () {
             if (activeFocusPopup === popup) { activeFocusPopup = null; mapGroups.highlight.clearLayers(); }
