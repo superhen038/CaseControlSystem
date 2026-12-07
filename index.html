@@ -158,6 +158,36 @@
       transform: scale(1.25);
       background: #ffffff;
     }
+    .coord-pin-icon {
+      background: transparent;
+      border: none;
+    }
+    .coord-pin-target {
+      width: 24px;
+      height: 24px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .coord-pin-ring {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      border: 2.5px solid #0ea5e9;
+      background: rgba(14, 165, 233, 0.16);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .coord-pin-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #0284c7;
+      border: 1.5px solid #ffffff;
+    }
     @keyframes flashHighlight {
       0%, 100% { box-shadow: 0 0 0 2px #0284c7; background-color: #f0f9ff; }
       50% { box-shadow: 0 0 0 4px #38bdf8; background-color: #e0f2fe; }
@@ -474,7 +504,37 @@
         </div>
 
         <!-- Map Container -->
-        <div id="map" class="w-full h-[calc(100dvh-230px)] min-h-[360px] lg:h-[580px] xl:h-[620px] bg-slate-200 relative"></div>
+        <div id="map" class="w-full h-[calc(100dvh-255px)] min-h-[350px] lg:h-[560px] xl:h-[600px] bg-slate-200 relative"></div>
+
+        <!-- Clicked Coordinate Readout & Quick External Map Bar -->
+        <div id="mapCoordBar" class="px-3 py-2 bg-sky-50/80 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div id="mapCoordEmptyHint" class="text-[11px] text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+            <span>點選地圖任意位置可顯示該點 WGS84 座標，支援一鍵複製與開啟 Google Maps / Earth</span>
+          </div>
+          <div id="mapCoordActiveWrap" class="hidden w-full flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="inline-flex items-center gap-1 font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-sky-200 shadow-sm select-all" id="lblCoordDecimal">24.050000, 120.433300</span>
+              <span id="lblCoordDms" class="hidden sm:inline font-mono text-[11px] text-slate-500"></span>
+              <span id="lblCoordZoneBadge" class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-semibold"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1 ml-auto">
+              <button id="btnBarCopyCoord" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition shadow-sm">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+                <span>複製座標</span>
+              </button>
+              <a id="lnkBarGoogleMaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold transition">
+                <span>Google Maps ↗</span>
+              </a>
+              <a id="lnkBarGoogleEarth" href="https://earth.google.com/web/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold transition">
+                <span>Google Earth ↗</span>
+              </a>
+              <button id="btnBarClearCoord" type="button" title="清除座標釘選點" class="p-1 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
 
         <!-- Map Legend Footer -->
         <div class="px-3 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
@@ -827,7 +887,7 @@
 
   <!-- Desktop Footer -->
   <footer class="hidden lg:block bg-white border-t border-slate-200 py-2.5 px-4 text-center text-xs text-slate-500">
-    無人機測繪進度管制系統 v4.7（單機／雲端雙模式・多案件・自訂模式・自動勾稽防呆行動版）
+    無人機測繪進度管制系統 v4.8（單機／雲端雙模式・多案件・自訂模式・自動勾稽・即點座標行動版）
   </footer>
 
   <!-- ========================================================= -->
@@ -1437,7 +1497,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v4.7)</span>
+            <span>更新版本 (v4.8)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -2739,9 +2799,188 @@
         gap: L.layerGroup().addTo(map),
         discrepancy: L.layerGroup().addTo(map),
         highlight: L.layerGroup().addTo(map),
+        clickedPin: L.layerGroup().addTo(map),
         userLocation: L.layerGroup().addTo(map),
         draw: L.layerGroup().addTo(map)
       };
+
+      // ==========================================
+      // 8.1 Clicked Point Coordinate Helpers & External Map Links
+      // ==========================================
+      let lastClickedCoord = null; // { lat, lng }
+      let lastPolygonPopupAt = 0;
+
+      function formatDecimalCoord(lat, lng) {
+        return `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
+      }
+
+      function singleAxisToDms(deg, posHem, negHem) {
+        const hem = deg >= 0 ? posHem : negHem;
+        const abs = Math.abs(deg);
+        const d = Math.floor(abs);
+        const mFloat = (abs - d) * 60;
+        const m = Math.floor(mFloat);
+        const s = ((mFloat - m) * 60).toFixed(1);
+        return `${d}°${String(m).padStart(2, '0')}'${String(s).padStart(4, '0')}"${hem}`;
+      }
+
+      function formatDmsCoord(lat, lng) {
+        return `${singleAxisToDms(lat, 'N', 'S')} ${singleAxisToDms(lng, 'E', 'W')}`;
+      }
+
+      function buildGoogleMapsUrl(lat, lng) {
+        return `https://www.google.com/maps/search/?api=1&query=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`;
+      }
+
+      function buildGoogleEarthUrl(lat, lng) {
+        return `https://earth.google.com/web/search/${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`;
+      }
+
+      function describePointLocation(lat, lng) {
+        const proj = getActiveProject();
+        if (!proj) return { badge: '未選案件', isNfz: false };
+        const pt = [lng, lat];
+        const hitZones = proj.zones.filter(z => z.feature && pointInFeature(pt, z.feature)).map(z => z.name);
+        const hitNfz = proj.nfzList.filter(n => n.active && n.feature && pointInFeature(pt, n.feature)).map(n => n.name);
+        const inMaster = proj.masterBoundary ? pointInFeature(pt, proj.masterBoundary) : false;
+
+        let base = hitZones.length > 0
+          ? hitZones.join('・')
+          : (inMaster ? '總區域內' : '專案範圍外');
+        if (hitNfz.length > 0) {
+          base += `（⚠ 不用飛區：${hitNfz[0]}）`;
+        }
+        return { badge: base, isNfz: hitNfz.length > 0 };
+      }
+
+      function copyCoordinateText(text, label) {
+        const msg = `已複製${label || '座標'}：${text}（可直接貼入 Google Earth / Maps）`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(msg, 'success'))
+            .catch(() => fallbackCopyCoord(text, msg));
+        } else {
+          fallbackCopyCoord(text, msg);
+        }
+      }
+
+      function fallbackCopyCoord(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg, 'success');
+        } catch (e) {
+          showToast('自動複製受限，請直接長按選取座標文字複製', 'info');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function updateClickedCoordState(lat, lng, showPin) {
+        lastClickedCoord = { lat: Number(lat), lng: Number(lng) };
+        const decStr = formatDecimalCoord(lat, lng);
+        const dmsStr = formatDmsCoord(lat, lng);
+        const locInfo = describePointLocation(lat, lng);
+
+        const hintEl = document.getElementById('mapCoordEmptyHint');
+        const activeWrap = document.getElementById('mapCoordActiveWrap');
+        if (hintEl) hintEl.classList.add('hidden');
+        if (activeWrap) activeWrap.classList.remove('hidden');
+
+        const lblDec = document.getElementById('lblCoordDecimal');
+        const lblDms = document.getElementById('lblCoordDms');
+        const lblZone = document.getElementById('lblCoordZoneBadge');
+        const lnkMaps = document.getElementById('lnkBarGoogleMaps');
+        const lnkEarth = document.getElementById('lnkBarGoogleEarth');
+
+        if (lblDec) lblDec.textContent = decStr;
+        if (lblDms) lblDms.textContent = dmsStr;
+        if (lblZone) {
+          lblZone.textContent = locInfo.badge;
+          lblZone.className = locInfo.isNfz
+            ? 'px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold'
+            : 'px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-semibold';
+        }
+        if (lnkMaps) lnkMaps.href = buildGoogleMapsUrl(lat, lng);
+        if (lnkEarth) lnkEarth.href = buildGoogleEarthUrl(lat, lng);
+
+        if (showPin !== false) {
+          mapGroups.clickedPin.clearLayers();
+          L.marker([lat, lng], {
+            interactive: false,
+            icon: L.divIcon({
+              className: 'coord-pin-icon',
+              html: '<div class="coord-pin-target"><div class="coord-pin-ring"><div class="coord-pin-dot"></div></div></div>',
+              iconSize: [24, 24],
+              iconAnchor: [12, 12]
+            }),
+            zIndexOffset: 950
+          }).addTo(mapGroups.clickedPin);
+        }
+      }
+
+      function clearClickedCoordPin() {
+        lastClickedCoord = null;
+        mapGroups.clickedPin.clearLayers();
+        const hintEl = document.getElementById('mapCoordEmptyHint');
+        const activeWrap = document.getElementById('mapCoordActiveWrap');
+        if (hintEl) hintEl.classList.remove('hidden');
+        if (activeWrap) activeWrap.classList.add('hidden');
+      }
+
+      function buildPopupCoordFooterHtml(lat, lng) {
+        const decStr = formatDecimalCoord(lat, lng);
+        const dmsStr = formatDmsCoord(lat, lng);
+        const mapsUrl = buildGoogleMapsUrl(lat, lng);
+        const earthUrl = buildGoogleEarthUrl(lat, lng);
+        return `
+          <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1.5">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-semibold text-slate-500">📍 點選座標</span>
+              <span class="font-mono text-[10px] text-slate-400">${escapeXml(dmsStr)}</span>
+            </div>
+            <div class="font-mono font-bold text-xs text-slate-900 bg-slate-100/90 px-2 py-1 rounded border border-slate-200 select-all">${escapeXml(decStr)}</div>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-copy-coord="${escapeXml(decStr)}" class="px-2 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition">複製座標</button>
+              <a href="${escapeXml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold transition">Google Maps ↗</a>
+              <a href="${escapeXml(earthUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold transition">Earth ↗</a>
+            </div>
+          </div>
+        `;
+      }
+
+      function openStandaloneCoordPopup(lat, lng) {
+        const decStr = formatDecimalCoord(lat, lng);
+        const dmsStr = formatDmsCoord(lat, lng);
+        const locInfo = describePointLocation(lat, lng);
+        const mapsUrl = buildGoogleMapsUrl(lat, lng);
+        const earthUrl = buildGoogleEarthUrl(lat, lng);
+        const html = `
+          <div class="text-xs space-y-2 min-w-[225px] max-w-[280px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">📍 點選位置座標</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${locInfo.isNfz ? 'bg-rose-100 text-rose-800' : 'bg-sky-100 text-sky-800'}">${escapeXml(locInfo.badge)}</span>
+            </div>
+            <div class="space-y-1">
+              <div class="font-mono font-bold text-xs text-slate-900 bg-slate-100 px-2 py-1.5 rounded-lg border border-slate-200 select-all">${escapeXml(decStr)}</div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+                <span class="font-mono">${escapeXml(dmsStr)}</span>
+                <button type="button" data-copy-dms="${escapeXml(dmsStr)}" class="text-sky-600 hover:underline font-semibold">複製度分秒</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 pt-0.5">
+              <button type="button" data-copy-coord="${escapeXml(decStr)}" class="py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] text-center transition">複製座標</button>
+              <a href="${escapeXml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[11px] text-center transition">Maps ↗</a>
+              <a href="${escapeXml(earthUrl)}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[11px] text-center transition">Earth ↗</a>
+            </div>
+          </div>
+        `;
+        L.popup({ maxWidth: 300 }).setLatLng([lat, lng]).setContent(html).openOn(map);
+      }
 
       function renderMap() {
         const proj = getActiveProject();
@@ -2758,14 +2997,21 @@
           const mLayer = L.geoJSON(proj.masterBoundary, {
             style: { color: '#facc15', weight: 4, fillOpacity: 0.03, fillColor: '#facc15' }
           });
-          mLayer.bindPopup(`
-            <div class="text-xs space-y-1">
-              <div class="font-bold text-sm text-slate-900">${escapeXml(proj.masterBoundaryName || proj.name)}</div>
-              <div>總原始面積：<b>${computed.masterRawKm2.toFixed(3)} km²</b></div>
-              <div>有效應飛面積：<b>${computed.masterEffKm2.toFixed(3)} km²</b></div>
-              <div>本案綜合進度：<b class="text-sky-600">${computed.projectOverallPct.toFixed(1)}%</b></div>
-            </div>
-          `);
+          mLayer.on('click', function (ev) {
+            if (drawMode) return;
+            lastPolygonPopupAt = Date.now();
+            updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
+            const html = `
+              <div class="text-xs space-y-1">
+                <div class="font-bold text-sm text-slate-900">${escapeXml(proj.masterBoundaryName || proj.name)}</div>
+                <div>總原始面積：<b>${computed.masterRawKm2.toFixed(3)} km²</b></div>
+                <div>有效應飛面積：<b>${computed.masterEffKm2.toFixed(3)} km²</b></div>
+                <div>本案綜合進度：<b class="text-sky-600">${computed.projectOverallPct.toFixed(1)}%</b></div>
+                ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
+              </div>
+            `;
+            L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(html).openOn(map);
+          });
           mLayer.addTo(mapGroups.zones);
         }
 
@@ -2776,15 +3022,22 @@
           const layer = L.geoJSON(zs.rawFeat, {
             style: { color: '#ffffff', weight: 3, fillColor: z.color, fillOpacity: 0.12 }
           });
-          layer.bindPopup(`
-            <div class="text-xs space-y-1">
-              <div class="font-bold text-sm text-slate-900">${escapeXml(z.name)}</div>
-              <div>原始面積：<b>${zs.rawKm2.toFixed(3)} km²</b></div>
-              <div>排除面積：${zs.exclKm2.toFixed(3)} km²</div>
-              <div>有效應飛：<b>${zs.effKm2.toFixed(3)} km²</b></div>
-              <div>綜合完成度：<b class="text-sky-600">${zs.overallPct.toFixed(1)}%</b></div>
-            </div>
-          `);
+          layer.on('click', function (ev) {
+            if (drawMode) return;
+            lastPolygonPopupAt = Date.now();
+            updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
+            const html = `
+              <div class="text-xs space-y-1">
+                <div class="font-bold text-sm text-slate-900">${escapeXml(z.name)}</div>
+                <div>原始面積：<b>${zs.rawKm2.toFixed(3)} km²</b></div>
+                <div>排除面積：${zs.exclKm2.toFixed(3)} km²</div>
+                <div>有效應飛：<b>${zs.effKm2.toFixed(3)} km²</b></div>
+                <div>綜合完成度：<b class="text-sky-600">${zs.overallPct.toFixed(1)}%</b></div>
+                ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
+              </div>
+            `;
+            L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(html).openOn(map);
+          });
           layer.addTo(mapGroups.zones);
           try {
             const center = computeCenter(zs.rawFeat);
@@ -2808,6 +3061,8 @@
           });
           gj.on('click', function (ev) {
             if (drawMode) return;
+            lastPolygonPopupAt = Date.now();
+            updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
             const clickPt = [ev.latlng.lng, ev.latlng.lat];
             const layerFlights = proj.flights.filter(f => f.active && f.layerId === m.id && f.feature);
             const hitFlights = layerFlights.filter(f => pointInFeature(clickPt, f.feature));
@@ -2837,6 +3092,7 @@
                 </div>
                 ${hitBadge}
                 <div class="max-h-36 overflow-y-auto space-y-1 pr-0.5">${itemsHtml}</div>
+                ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
               </div>
             `;
             L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(popupHtml).openOn(map);
@@ -2853,12 +3109,19 @@
             const gjGap = L.geoJSON(ls.gapFeat, {
               style: { color: '#f59e0b', weight: 2.5, dashArray: '6, 5', fillColor: '#fbbf24', fillOpacity: 0.25 }
             });
-            gjGap.bindPopup(`
-              <div class="text-xs space-y-1">
-                <div class="font-bold text-amber-800">待飛缺口：${escapeXml(getModeFullLabel(modeDef))}</div>
-                <div>剩餘待飛面積：<b>${areaKm2(ls.gapFeat).toFixed(3)} km²</b></div>
-              </div>
-            `);
+            gjGap.on('click', function (ev) {
+              if (drawMode) return;
+              lastPolygonPopupAt = Date.now();
+              updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
+              const html = `
+                <div class="text-xs space-y-1">
+                  <div class="font-bold text-amber-800">待飛缺口：${escapeXml(getModeFullLabel(modeDef))}</div>
+                  <div>剩餘待飛面積：<b>${areaKm2(ls.gapFeat).toFixed(3)} km²</b></div>
+                  ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
+                </div>
+              `;
+              L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(html).openOn(map);
+            });
             gjGap.addTo(mapGroups.gap);
           }
         }
@@ -2874,6 +3137,8 @@
             });
             gjDisc.on('click', function (ev) {
               if (drawMode) return;
+              lastPolygonPopupAt = Date.now();
+              updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
               const clickPt = [ev.latlng.lng, ev.latlng.lat];
               const hitFlights = proj.flights.filter(f => f.active && f.feature && pointInFeature(clickPt, f.feature));
               const coveredSet = new Set(hitFlights.map(f => f.layerId));
@@ -2898,6 +3163,7 @@
                     ${(srcSig && missingModes.length > 0) ? `<button type="button" data-popup-backfill-sig="${escapeXml(srcSig)}" class="w-full py-1.5 px-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs transition">✨ 一鍵將此區塊補齊至缺漏模式</button>` : ''}
                     <button type="button" data-popup-open-audit="1" class="w-full py-1 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition">開啟完整勾稽矩陣表 →</button>
                   </div>
+                  ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
                 </div>
               `;
               L.popup({ maxWidth: 310 }).setLatLng(ev.latlng).setContent(popupHtml).openOn(map);
@@ -2917,14 +3183,21 @@
               fillOpacity: n.active ? 0.45 : 0.2
             }
           });
-          gjNfz.bindPopup(`
-            <div class="text-xs space-y-1">
-              <div class="font-bold text-rose-700">${escapeXml(n.name)}</div>
-              <div>狀態：<b>${n.active ? '啟用中（已扣除分母）' : '已停用'}</b></div>
-              <div>面積：${areaKm2(n.feature).toFixed(3)} km²</div>
-              ${n.note ? `<div class="text-slate-600">${escapeXml(n.note)}</div>` : ''}
-            </div>
-          `);
+          gjNfz.on('click', function (ev) {
+            if (drawMode) return;
+            lastPolygonPopupAt = Date.now();
+            updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
+            const html = `
+              <div class="text-xs space-y-1">
+                <div class="font-bold text-rose-700">${escapeXml(n.name)}</div>
+                <div>狀態：<b>${n.active ? '啟用中（已扣除分母）' : '已停用'}</b></div>
+                <div>面積：${areaKm2(n.feature).toFixed(3)} km²</div>
+                ${n.note ? `<div class="text-slate-600">${escapeXml(n.note)}</div>` : ''}
+                ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
+              </div>
+            `;
+            L.popup({ maxWidth: 300 }).setLatLng(ev.latlng).setContent(html).openOn(map);
+          });
           gjNfz.addTo(mapGroups.nfz);
         });
       }
@@ -3176,10 +3449,39 @@
       }
 
       map.on('click', function (e) {
-        if (!drawMode) return;
-        if (Date.now() - drawLastHandleInteractionAt < 240) return;
-        drawPoints.push([e.latlng.lat, e.latlng.lng]);
-        updateDrawPreview();
+        if (drawMode) {
+          if (Date.now() - drawLastHandleInteractionAt < 240) return;
+          drawPoints.push([e.latlng.lat, e.latlng.lng]);
+          updateClickedCoordState(e.latlng.lat, e.latlng.lng, false);
+          updateDrawPreview();
+          return;
+        }
+        // If a polygon layer already handled this click and opened its popup (with coord footer), avoid overwriting it
+        if (Date.now() - lastPolygonPopupAt < 140) return;
+        updateClickedCoordState(e.latlng.lat, e.latlng.lng, true);
+        openStandaloneCoordPopup(e.latlng.lat, e.latlng.lng);
+      });
+
+      document.getElementById('btnBarCopyCoord').addEventListener('click', function () {
+        if (!lastClickedCoord) return;
+        copyCoordinateText(formatDecimalCoord(lastClickedCoord.lat, lastClickedCoord.lng), '十進位座標');
+      });
+      document.getElementById('lblCoordDecimal').addEventListener('click', function () {
+        if (!lastClickedCoord) return;
+        copyCoordinateText(formatDecimalCoord(lastClickedCoord.lat, lastClickedCoord.lng), '十進位座標');
+      });
+      document.getElementById('btnBarClearCoord').addEventListener('click', function () {
+        clearClickedCoordPin();
+        map.closePopup();
+      });
+      document.addEventListener('click', function (e) {
+        const btnCopyDec = e.target.closest('[data-copy-coord]');
+        const btnCopyDms = e.target.closest('[data-copy-dms]');
+        if (btnCopyDec) {
+          copyCoordinateText(btnCopyDec.getAttribute('data-copy-coord'), '十進位座標');
+        } else if (btnCopyDms) {
+          copyCoordinateText(btnCopyDms.getAttribute('data-copy-dms'), '度分秒座標');
+        }
       });
 
       document.getElementById('btnUndoVertex').addEventListener('click', () => {
@@ -3493,6 +3795,7 @@
 
       function openProjectWorkspace(projectId, fitMap, skipCloudPush) {
         stopDrawMode();
+        clearClickedCoordPin();
         map.closePopup();
         mapGroups.highlight.clearLayers();
         if (projectId) workspace.activeProjectId = projectId;
@@ -5256,8 +5559,9 @@
           L.geoJSON(flt.feature, { style: { color: '#facc15', weight: 5.5, opacity: 1, fillColor: '#fde047', fillOpacity: 0.28, interactive: false } }).addTo(mapGroups.highlight);
 
           const center = computeCenter(flt.feature);
+          updateClickedCoordState(center[1], center[0], true);
           const popupHtml = `
-            <div class="text-xs space-y-1.5 min-w-[200px]">
+            <div class="text-xs space-y-1.5 min-w-[210px]">
               <div class="flex items-center gap-1.5">
                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold text-white" style="background:${badgeColor}">${escapeXml(badgeLabel)}</span>
                 <span class="text-[11px] font-semibold ${flt.active ? 'text-emerald-600' : 'text-slate-400'}">${flt.active ? '啟用中' : '已停用'}</span>
@@ -5268,6 +5572,7 @@
               <div class="pt-1 border-t border-slate-100 flex justify-end">
                 <button type="button" data-open-edit-flight="${escapeXml(flt.id)}" class="text-[11px] font-semibold text-sky-600 hover:underline">修改此筆紀錄 →</button>
               </div>
+              ${buildPopupCoordFooterHtml(center[1], center[0])}
             </div>
           `;
           const popup = L.popup({ maxWidth: 280 }).setLatLng([center[1], center[0]]).setContent(popupHtml).openOn(map);
@@ -7019,10 +7324,14 @@
           const mapEl = clone.querySelector('#map');
           if (mapEl) {
             mapEl.innerHTML = '';
-            mapEl.className = 'w-full h-[calc(100dvh-230px)] min-h-[360px] lg:h-[580px] xl:h-[620px] bg-slate-200 relative';
+            mapEl.className = 'w-full h-[calc(100dvh-255px)] min-h-[350px] lg:h-[560px] xl:h-[600px] bg-slate-200 relative';
             mapEl.removeAttribute('style');
             mapEl.removeAttribute('tabindex');
           }
+          const coordHint = clone.querySelector('#mapCoordEmptyHint');
+          const coordAct = clone.querySelector('#mapCoordActiveWrap');
+          if (coordHint) coordHint.classList.remove('hidden');
+          if (coordAct) coordAct.classList.add('hidden');
           ['#mapLayerFilterBar', '#matrixTableHead', '#matrixTableBody', '#matrixTableFoot', '#zoneSummaryGrid', '#flightListContainer', '#zoneSetupList', '#nfzListContainer', '#modeListContainer', '#dashProjectGrid', '#auditTableHead', '#auditTableBody', '#toastContainer'].forEach(sel => {
             const el = clone.querySelector(sel);
             if (el) el.innerHTML = '';
