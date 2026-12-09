@@ -567,15 +567,15 @@
                 <input id="chkShowDiscrepancy" type="checkbox" class="rounded border-fuchsia-300 text-fuchsia-600 focus:ring-fuchsia-500" />
                 <span>模式落差區</span>
               </label>
-              <label class="inline-flex items-center gap-1 text-xs font-semibold text-red-700 cursor-pointer select-none bg-red-50/80 hover:bg-red-100/80 px-2 py-1.5 rounded-lg border border-red-200" title="顯示民航局空域紅區（禁止區域）">
+              <label class="inline-flex items-center gap-1 text-xs font-semibold text-red-700 cursor-pointer select-none bg-red-50/80 hover:bg-red-100/80 px-2 py-1.5 rounded-lg border border-red-200" title="顯示空拍前查一下 (Kenji) 紅區／臨時禁飛／要塞堡壘">
                 <input id="chkShowAirspaceRed" type="checkbox" class="rounded border-red-300 text-red-600 focus:ring-red-500" />
                 <span>紅區</span>
               </label>
-              <label class="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 cursor-pointer select-none bg-amber-50/80 hover:bg-amber-100/80 px-2 py-1.5 rounded-lg border border-amber-200" title="顯示民航局空域黃區（限高 60m／限航區域）">
+              <label class="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 cursor-pointer select-none bg-amber-50/80 hover:bg-amber-100/80 px-2 py-1.5 rounded-lg border border-amber-200" title="顯示空拍前查一下 (Kenji) 黃區（限高 60m／限航區域）">
                 <input id="chkShowAirspaceYellow" type="checkbox" class="rounded border-amber-300 text-amber-500 focus:ring-amber-500" />
                 <span>黃區</span>
               </label>
-              <button id="btnQuickLoadAirspace" type="button" title="從民航局圖資載入目前地圖視野的紅／黃區空域" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-red-50 hover:border-red-300 text-slate-700 hover:text-red-700 text-xs font-semibold transition">
+              <button id="btnQuickLoadAirspace" type="button" title="直接從「空拍前查一下 (drone.kenjiphoto.co)」載入全台每日更新紅／黃區與要塞堡壘空域" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-red-50 hover:border-red-300 text-slate-700 hover:text-red-700 text-xs font-semibold transition">
                 <i data-lucide="radar" class="w-3.5 h-3.5 text-red-600"></i>
                 <span class="hidden sm:inline">載入空域</span>
               </button>
@@ -967,20 +967,20 @@
                 <div>
                   <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                     <i data-lucide="radar" class="w-4 h-4 text-red-600"></i>
-                    <span>台灣民航局空域紅／黃區 ＆ 法規檢核</span>
+                    <span>空拍前查一下 (Kenji) 紅／黃區 ＆ 法規檢核</span>
                   </h2>
-                  <p class="text-[11px] text-slate-600 mt-0.5">即時疊加民航局紅／黃區空域，並可一鍵開啟「空拍前查一下」同步核對要塞堡壘法規。</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">直接連線「空拍前查一下 (drone.kenjiphoto.co)」每日更新圖資（含紅／黃區、臨時禁飛與要塞堡壘），單機版／雲端版皆可即時載入。</p>
                 </div>
               </div>
 
               <div class="flex flex-wrap gap-1.5">
                 <button id="btnFetchCaaAirspace" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition shadow-sm">
                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                  <span>載入目前視野空域</span>
+                  <span>載入 Kenji 空域圖資</span>
                 </button>
                 <button id="btnOpenKenjiAirspace" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
                   <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-400"></i>
-                  <span>空拍前查一下 (Kenji) ↗</span>
+                  <span>開啟 Kenji 原站 ↗</span>
                 </button>
                 <a href="https://drone.caa.gov.tw" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold transition">
                   <span>民航局官網 ↗</span>
@@ -1009,7 +1009,7 @@
               </div>
 
               <div id="lblAirspaceStatus" class="text-[11px] text-slate-600 bg-white/80 rounded-lg border border-red-200/80 px-2.5 py-1.5">
-                尚未載入空域圖資。點擊「載入目前視野空域」可即時比對民航局紅／黃區。
+                尚未載入空域圖資。點擊「載入 Kenji 空域圖資」或勾選上方紅／黃區即可即時疊加（資料來源：drone.kenjiphoto.co）。
               </div>
 
               <div id="airspaceComplianceBox" class="hidden rounded-lg p-2.5 text-xs font-medium"></div>
@@ -1177,7 +1177,7 @@
 
   <!-- Desktop Footer -->
   <footer class="hidden lg:block bg-white border-t border-slate-200 py-2.5 px-4 text-center text-xs text-slate-500">
-    無人機測繪進度管制系統 v5.0（單機／雲端雙模式・民航空域・半徑規劃・障礙物高程行動版）
+    無人機測繪進度管制系統 v5.1（單機／雲端雙模式・Kenji空域圖資・半徑規劃・障礙物高程）
   </footer>
 
   <!-- ========================================================= -->
@@ -1807,7 +1807,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v5.0)</span>
+            <span>更新版本 (v5.1)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -3775,19 +3775,84 @@
       }
 
       // ==========================================
-      // 8.2 Taiwan CAA Airspace (Red/Yellow) & drone.kenjiphoto.co Integration
+      // 8.2 Airspace Red/Yellow & Fortress Data from drone.kenjiphoto.co (CORS-Enabled)
       // ==========================================
       const KENJI_AIRSPACE_URL = 'https://drone.kenjiphoto.co/';
-      const CAA_AIRSPACE_ENDPOINTS = [
-        'https://dronegis.caa.gov.tw/server/rest/services/Hosted/UAV_fs_ryg/FeatureServer/0/query',
-        'https://dronegis.caa.gov.tw/arcgis/rest/services/Hosted/UAV_fs_ryg/FeatureServer/0/query'
-      ];
+      const KENJI_DATA_BASE = 'https://drone.kenjiphoto.co/data/';
+      const airspaceRenderer = typeof L.canvas === 'function' ? L.canvas({ padding: 0.3 }) : undefined;
       let airspaceCache = {
-        features: [], // [{ level: 'red'|'yellow', name, agency, restriction, heightLimit, feature }]
+        features: [], // [{ level: 'red'|'yellow', layerType: 'uav'|'temp'|'import', name, agency, restriction, heightLimit, bb, feature }]
+        forts: [],    // [{ n, c, doc, lat, lon }]
         loadedAt: null,
+        dataDate: '',
         source: '',
         loading: false
       };
+
+      function decodeKenjiLayerJson(U, layerType) {
+        if (!U || !Array.isArray(U.z)) return [];
+        const cats = Array.isArray(U.cats) ? U.cats : [];
+        const strs = Array.isArray(U.strs) ? U.strs : [];
+        const out = [];
+        for (let idx = 0; idx < U.z.length; idx++) {
+          const row = U.z[idx];
+          if (!Array.isArray(row) || row.length < 7) continue;
+          const [k, ci, name, oi, co, di, rings, xi] = row;
+          if (!Array.isArray(rings) || rings.length === 0) continue;
+
+          let minx = 180, miny = 90, maxx = -180, maxy = -90;
+          const geoRings = [];
+          for (let r = 0; r < rings.length; r++) {
+            const enc = rings[r];
+            if (!Array.isArray(enc) || enc.length < 6) continue;
+            let x = 0, y = 0;
+            const ringPts = [];
+            for (let i = 0; i < enc.length; i += 2) {
+              x += enc[i];
+              y += enc[i + 1];
+              const lon = x / 1e5;
+              const lat = y / 1e5;
+              if (lon < minx) minx = lon;
+              if (lon > maxx) maxx = lon;
+              if (lat < miny) miny = lat;
+              if (lat > maxy) maxy = lat;
+              ringPts.push([lon, lat]);
+            }
+            if (ringPts.length >= 3) {
+              const first = ringPts[0], last = ringPts[ringPts.length - 1];
+              if (first[0] !== last[0] || first[1] !== last[1]) {
+                ringPts.push([first[0], first[1]]);
+              }
+              geoRings.push(ringPts);
+            }
+          }
+          if (geoRings.length === 0) continue;
+
+          const cat = cats[ci] || '';
+          const org = strs[oi] || '';
+          const county = strs[co] || '';
+          const desc = strs[di] || '';
+          const extra = xi !== undefined ? (strs[xi] || '') : '';
+          // In drone.kenjiphoto.co: k === 2 is Red (禁止區域), temp layer is also prohibited/red, others are Yellow (限高/限航)
+          const level = (layerType === 'temp' || k === 2) ? 'red' : 'yellow';
+          const agencyText = [county, org].filter(Boolean).join('・');
+          const heightLimit = layerType === 'temp'
+            ? '臨時禁飛區（禁止飛行）'
+            : (level === 'red' ? (cat || '紅區（禁止遙控無人機活動）') : (cat || '黃區（限高 60 公尺／200 呎）'));
+
+          out.push({
+            level,
+            layerType,
+            name: String(name || cat || '管制空域'),
+            agency: agencyText,
+            restriction: [desc, extra].filter(Boolean).join(' '),
+            heightLimit,
+            bb: [minx, miny, maxx, maxy],
+            feature: makePolygonFeature(geoRings, { name: String(name || ''), level, cat })
+          });
+        }
+        return out;
+      }
 
       function classifyAirspaceFeature(feat) {
         const props = (feat && feat.properties) ? feat.properties : {};
@@ -3802,7 +3867,7 @@
           }
           return '';
         };
-        const rawName = pick(['name', 'area_name', 'areaname', 'title', 'zone_name', 'place', 'location', 'county', '名稱', '空域名稱', '區域名稱']) || '民航局管制空域';
+        const rawName = pick(['name', 'area_name', 'areaname', 'title', 'zone_name', 'place', 'location', 'county', '名稱', '空域名稱', '區域名稱']) || '管制空域';
         const rawAgency = pick(['agency', 'authority', 'org', 'unit', 'dept', 'management', '主管機關', '機關名稱']) || '';
         const rawRestriction = pick(['restriction', 'memo', 'note', 'desc', 'description', 'remark', 'rule', '備註', '說明', '限制條件']) || '';
         const rawHeight = pick(['height', 'height_limit', 'limit', 'altitude', 'alt', '限高', '高度限制']) || '';
@@ -3818,10 +3883,12 @@
         }
         return {
           level,
+          layerType: 'import',
           name: rawName,
           agency: rawAgency,
           restriction: rawRestriction,
           heightLimit: rawHeight || (level === 'yellow' ? '限高 60 公尺（200 呎）' : '禁止遙控無人機活動'),
+          bb: computeBbox(feat),
           feature: feat
         };
       }
@@ -3865,7 +3932,7 @@
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(decStr).catch(() => {});
           }
-          showToast(`已複製座標 (${decStr}) 並開啟「空拍前查一下 (drone.kenjiphoto.co)」核對紅黃區與要塞法規`, 'info');
+          showToast(`已複製座標 (${decStr}) 並開啟「空拍前查一下 (drone.kenjiphoto.co)」`, 'info');
         }
         window.open(KENJI_AIRSPACE_URL, '_blank', 'noopener,noreferrer');
       }
@@ -3875,81 +3942,57 @@
         if (airspaceCache.loading) return;
         airspaceCache.loading = true;
         const statusEl = document.getElementById('lblAirspaceStatus');
-        if (statusEl) statusEl.textContent = '正在連線台灣民航局空域圖資（dronegis.caa.gov.tw）查詢目前地圖範圍...';
+        if (statusEl) statusEl.textContent = '正在連線「空拍前查一下 (drone.kenjiphoto.co)」載入全台紅／黃區、臨時禁飛與要塞堡壘圖資...';
 
-        // Compute query bbox from map viewport (or active project boundary fallback)
-        let xmin = 120.2, ymin = 23.8, xmax = 120.7, ymax = 24.3;
         try {
-          if (typeof map.getBounds === 'function') {
-            const b = map.getBounds();
-            if (b && typeof b.getWest === 'function') {
-              const padX = Math.max(0.02, (b.getEast() - b.getWest()) * 0.2);
-              const padY = Math.max(0.02, (b.getNorth() - b.getSouth()) * 0.2);
-              xmin = b.getWest() - padX;
-              ymin = b.getSouth() - padY;
-              xmax = b.getEast() + padX;
-              ymax = b.getNorth() + padY;
-            }
-          } else if (proj && proj.masterBoundary) {
-            const bb = computeBbox(proj.masterBoundary);
-            xmin = bb[0] - 0.05; ymin = bb[1] - 0.05; xmax = bb[2] + 0.05; ymax = bb[3] + 0.05;
-          }
-        } catch (e) {}
-
-        const qs = new URLSearchParams({
-          where: '1=1',
-          geometry: `${xmin.toFixed(5)},${ymin.toFixed(5)},${xmax.toFixed(5)},${ymax.toFixed(5)}`,
-          geometryType: 'esriGeometryEnvelope',
-          spatialRel: 'esriSpatialRelIntersects',
-          inSR: '4326',
-          outSR: '4326',
-          outFields: '*',
-          returnGeometry: 'true',
-          resultRecordCount: '300',
-          f: 'geojson'
-        }).toString();
-
-        let fetchedData = null;
-        let lastErr = '';
-        for (let i = 0; i < CAA_AIRSPACE_ENDPOINTS.length; i++) {
-          const url = `${CAA_AIRSPACE_ENDPOINTS[i]}?${qs}`;
-          try {
+          const fetchJson = async (url) => {
             const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 18000) : null;
             const resp = await fetch(url, { mode: 'cors', signal: ctrl ? ctrl.signal : undefined });
             if (timer) clearTimeout(timer);
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
-            const json = await resp.json();
-            if (json && json.error) throw new Error(json.error.message || 'ArcGIS Error');
-            if (json && (json.type === 'FeatureCollection' || Array.isArray(json.features))) {
-              fetchedData = json;
-              break;
-            }
-          } catch (err) {
-            lastErr = err && err.message ? err.message : '網路連線受限';
-          }
-        }
-        airspaceCache.loading = false;
+            return resp.json();
+          };
 
-        if (fetchedData) {
-          const items = normalizeAirspaceGeoJson(fetchedData);
-          airspaceCache.features = items;
+          const [uavRes, tempRes, fortRes] = await Promise.allSettled([
+            fetchJson(KENJI_DATA_BASE + 'uav.json'),
+            fetchJson(KENJI_DATA_BASE + 'temp.json'),
+            fetchJson(KENJI_DATA_BASE + 'fortress.json')
+          ]);
+
+          if (uavRes.status !== 'fulfilled' || !uavRes.value) {
+            throw (uavRes.reason || new Error('無法讀取 uav.json'));
+          }
+
+          const uavItems = decodeKenjiLayerJson(uavRes.value, 'uav');
+          const tempItems = (tempRes.status === 'fulfilled' && tempRes.value)
+            ? decodeKenjiLayerJson(tempRes.value, 'temp') : [];
+          const fortSites = (fortRes.status === 'fulfilled' && fortRes.value && Array.isArray(fortRes.value.sites))
+            ? fortRes.value.sites.filter(s => s && s.lat != null && s.lon != null) : [];
+
+          airspaceCache.features = uavItems.concat(tempItems);
+          airspaceCache.forts = fortSites;
           airspaceCache.loadedAt = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-          airspaceCache.source = '民航局即時圖資 (CAA)';
+          airspaceCache.dataDate = uavRes.value.fetched ? String(uavRes.value.fetched).slice(0, 10) : '';
+          airspaceCache.source = '空拍前查一下 (drone.kenjiphoto.co)';
+          airspaceCache.loading = false;
+
           if (proj) {
             proj.showAirspaceRed = true;
             proj.showAirspaceYellow = true;
           }
           renderAirspaceLayersOnMap();
           renderSafetyTab();
-          const redCnt = items.filter(x => x.level === 'red').length;
-          const yelCnt = items.filter(x => x.level === 'yellow').length;
-          showToast(`已載入民航局空域圖資：紅區 ${redCnt} 筆、黃區 ${yelCnt} 筆`, 'success');
-        } else {
+          const redCnt = airspaceCache.features.filter(x => x.level === 'red').length;
+          const yelCnt = airspaceCache.features.filter(x => x.level === 'yellow').length;
+          showToast(`已載入 Kenji 空域圖資：紅區 ${redCnt} 處、黃區 ${yelCnt} 處、要塞堡壘 ${fortSites.length} 處`, 'success');
+        } catch (err) {
+          airspaceCache.loading = false;
+          const msg = err && err.message ? err.message : '網路連線失敗';
           if (statusEl) {
-            statusEl.innerHTML = `<span class="text-rose-700 font-semibold">無法直接連線民航局伺服器（${escapeXml(lastErr)}，可能受瀏覽器 CORS 或網路限制）。</span><br/>請改點上方「<b>空拍前查一下 (Kenji) ↗</b>」即時查詢，或點「<b>匯入空域檔</b>」載入本機 GeoJSON / KML 空域圖資。`;
+            statusEl.innerHTML = `<span class="text-rose-700 font-semibold">無法連線至 drone.kenjiphoto.co（${escapeXml(msg)}）。</span><br/>請確認網路連線正常，或改點「<b>匯入空域檔</b>」載入本機 GeoJSON / KML 圖資。`;
           }
-          showToast('民航局即時圖資受限，可使用「空拍前查一下 (Kenji)」或手動匯入空域 GeoJSON/KML', 'info');
+          showToast('載入 Kenji 空域圖資失敗：' + msg, 'error');
         }
       }
 
@@ -3962,7 +4005,11 @@
           if (lower.endsWith('.geojson') || lower.endsWith('.json')) {
             const txt = await file.text();
             const parsed = JSON.parse(txt);
-            items = normalizeAirspaceGeoJson(parsed);
+            if (parsed && Array.isArray(parsed.z) && Array.isArray(parsed.strs)) {
+              items = decodeKenjiLayerJson(parsed, parsed.layer || 'uav');
+            } else {
+              items = normalizeAirspaceGeoJson(parsed);
+            }
           } else {
             const feats = await parseFileToFeatures(file);
             items = feats.map(item => classifyAirspaceFeature(Object.assign({}, item.feature, {
@@ -3975,6 +4022,7 @@
           }
           airspaceCache.features = items;
           airspaceCache.loadedAt = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+          airspaceCache.dataDate = '';
           airspaceCache.source = `匯入檔案 (${file.name})`;
           if (proj) {
             proj.showAirspaceRed = true;
@@ -3991,27 +4039,52 @@
       }
 
       function evaluateAirspaceCompliance(proj) {
-        if (!proj || airspaceCache.features.length === 0) {
-          return { loaded: false, redHits: [], yellowHits: [] };
+        if (!proj || (airspaceCache.features.length === 0 && airspaceCache.forts.length === 0)) {
+          return { loaded: false, redHits: [], yellowHits: [], fortHits: [] };
         }
         let targetArea = proj.masterBoundary || null;
         if (!targetArea && proj.zones.length > 0) {
           targetArea = unionMany(proj.zones.map(z => z.feature).filter(Boolean));
         }
         if (!targetArea) {
-          return { loaded: true, noProjectArea: true, redHits: [], yellowHits: [] };
+          return { loaded: true, noProjectArea: true, redHits: [], yellowHits: [], fortHits: [] };
         }
+        const pbb = computeBbox(targetArea);
+        const pCenter = computeCenter(targetArea);
         const redHits = [];
         const yellowHits = [];
+        const fortHits = [];
+
+        // Fast O(1) bbox rejection before polygon intersection
         airspaceCache.features.forEach(item => {
+          const bb = item.bb;
+          if (bb && (bb[2] < pbb[0] || bb[0] > pbb[2] || bb[3] < pbb[1] || bb[1] > pbb[3])) return;
           const inter = safeIntersect(targetArea, item.feature);
           if (inter && areaKm2(inter) > 0.00001) {
             if (item.level === 'red') redHits.push(item);
             else yellowHits.push(item);
           }
         });
-        return { loaded: true, noProjectArea: false, redHits, yellowHits };
+
+        // Check proximity to 22 要塞堡壘地帶 (within 4600m second zone)
+        airspaceCache.forts.forEach(s => {
+          const dM = haversineMeters(pCenter[1], pCenter[0], s.lat, s.lon);
+          if (dM <= 4600) {
+            fortHits.push({ site: s, distM: Math.round(dM), zone: dM <= 600 ? '第一區(600m內)' : '第二區(4.6km內)' });
+          }
+        });
+
+        return { loaded: true, noProjectArea: false, redHits, yellowHits, fortHits };
       }
+
+      let airspaceViewportTimer = null;
+      map.on('moveend', function () {
+        if (airspaceCache.features.length === 0 && airspaceCache.forts.length === 0) return;
+        const proj = getActiveProject();
+        if (!proj || (!proj.showAirspaceRed && !proj.showAirspaceYellow)) return;
+        clearTimeout(airspaceViewportTimer);
+        airspaceViewportTimer = setTimeout(() => renderAirspaceLayersOnMap(), 120);
+      });
 
       function renderAirspaceLayersOnMap() {
         const proj = getActiveProject();
@@ -4032,33 +4105,61 @@
           if (el) el.checked = showYellow;
         });
 
-        airspaceCache.features.forEach((item, idx) => {
-          const isRed = item.level === 'red';
-          if (isRed && !showRed) return;
-          if (!isRed && !showYellow) return;
+        if (!showRed && !showYellow) return;
 
-          const gj = L.geoJSON(item.feature, {
-            style: isRed
-              ? { color: '#dc2626', weight: 2, dashArray: '5, 4', fillColor: '#ef4444', fillOpacity: 0.28 }
-              : { color: '#d97706', weight: 2, dashArray: '5, 4', fillColor: '#fbbf24', fillOpacity: 0.24 }
-          });
+        // Viewport culling for buttery smooth 5,000+ polygon rendering
+        let vMinX = -180, vMinY = -90, vMaxX = 180, vMaxY = 90;
+        try {
+          if (typeof map.getBounds === 'function') {
+            const b = map.getBounds();
+            if (b && typeof b.getWest === 'function') {
+              const padX = Math.max(0.015, (b.getEast() - b.getWest()) * 0.35);
+              const padY = Math.max(0.015, (b.getNorth() - b.getSouth()) * 0.35);
+              vMinX = b.getWest() - padX;
+              vMinY = b.getSouth() - padY;
+              vMaxX = b.getEast() + padX;
+              vMaxY = b.getNorth() + padY;
+            }
+          }
+        } catch (e) {}
+
+        let renderedCount = 0;
+        for (let idx = 0; idx < airspaceCache.features.length; idx++) {
+          const item = airspaceCache.features[idx];
+          const isRed = item.level === 'red';
+          if (isRed && !showRed) continue;
+          if (!isRed && !showYellow) continue;
+          const bb = item.bb;
+          if (bb && (bb[2] < vMinX || bb[0] > vMaxX || bb[3] < vMinY || bb[1] > vMaxY)) continue;
+          if (++renderedCount > 450) break;
+
+          const isTemp = item.layerType === 'temp';
+          const styleObj = isTemp
+            ? { color: '#7c3aed', weight: 2, dashArray: '4, 4', fillColor: '#9333ea', fillOpacity: 0.30, renderer: airspaceRenderer }
+            : (isRed
+                ? { color: '#dc2626', weight: 1.5, dashArray: '5, 4', fillColor: '#ef4444', fillOpacity: 0.28, renderer: airspaceRenderer }
+                : { color: '#d97706', weight: 1.5, dashArray: '5, 4', fillColor: '#fbbf24', fillOpacity: 0.25, renderer: airspaceRenderer });
+
+          const gj = L.geoJSON(item.feature, { style: styleObj });
           gj.on('click', function (ev) {
             if (drawMode || circleTool.active || obstaclePlaceMode) return;
             lastPolygonPopupAt = Date.now();
             updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
-            const badgeHtml = isRed
-              ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">🔴 民航紅區（禁止）</span>'
-              : '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold">🟡 民航黃區（限高）</span>';
+            const badgeHtml = isTemp
+              ? '<span class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[10px] font-bold">🟣 臨時禁飛區</span>'
+              : (isRed
+                  ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">🔴 紅區（禁止飛行）</span>'
+                  : '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold">🟡 黃區（限高／限航）</span>');
             const html = `
               <div class="text-xs space-y-1.5 min-w-[220px] max-w-[285px]">
-                <div class="flex items-center justify-between gap-1.5">${badgeHtml}</div>
+                <div class="flex items-center justify-between gap-1.5">${badgeHtml}<span class="text-[10px] text-slate-500">Kenji 圖資</span></div>
                 <div class="font-bold text-slate-950 text-xs">${escapeXml(item.name)}</div>
                 ${item.agency ? `<div class="text-[11px] text-slate-700">主管機關：<b>${escapeXml(item.agency)}</b></div>` : ''}
                 <div class="text-[11px] text-slate-800">限制：<b>${escapeXml(item.heightLimit)}</b></div>
                 ${item.restriction ? `<div class="text-[11px] text-slate-600 max-h-20 overflow-y-auto">${escapeXml(item.restriction)}</div>` : ''}
                 <div class="pt-1 flex flex-wrap gap-1">
                   <button type="button" data-airspace-to-nfz="${idx}" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold transition" style="text-shadow:none">＋ 轉為本案不用飛區</button>
-                  <button type="button" data-open-kenji="1" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition" style="text-shadow:none">Kenji 複查 ↗</button>
+                  <button type="button" data-open-kenji="1" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition" style="text-shadow:none">Kenji 原站 ↗</button>
                 </div>
                 ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
               </div>
@@ -4066,7 +4167,38 @@
             openCoordLinkedPopup(ev.latlng, html, { maxWidth: 300, offset: [0, -10] });
           });
           gj.addTo(isRed ? mapGroups.airspaceRed : mapGroups.airspaceYellow);
-        });
+        }
+
+        // Also render 22 國防部要塞堡壘示意圈 (600m 第一區 & 4.6km 第二區) when 紅區 is enabled
+        if (showRed && airspaceCache.forts.length > 0) {
+          airspaceCache.forts.forEach(s => {
+            if (s.lon < vMinX - 0.06 || s.lon > vMaxX + 0.06 || s.lat < vMinY - 0.06 || s.lat > vMaxY + 0.06) return;
+            const r2Feat = circleToGeoJsonPolygon(s.lat, s.lon, 4600, 48);
+            L.geoJSON(r2Feat, {
+              style: { color: '#0d9488', weight: 1.8, dashArray: '8, 6', fillColor: '#14b8a6', fillOpacity: 0.04, interactive: false, renderer: airspaceRenderer }
+            }).addTo(mapGroups.airspaceRed);
+            const r1Feat = circleToGeoJsonPolygon(s.lat, s.lon, 600, 36);
+            const gjF = L.geoJSON(r1Feat, {
+              style: { color: '#0d9488', weight: 2.5, fillColor: '#0d9488', fillOpacity: 0.20, renderer: airspaceRenderer }
+            });
+            gjF.on('click', function (ev) {
+              if (drawMode || circleTool.active || obstaclePlaceMode) return;
+              lastPolygonPopupAt = Date.now();
+              updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
+              const html = `
+                <div class="text-xs space-y-1 min-w-[215px]">
+                  <span class="px-1.5 py-0.5 rounded bg-teal-600 text-white text-[10px] font-bold">▲ 要塞堡壘地帶（示意）</span>
+                  <div class="font-bold text-slate-950">${escapeXml(s.n)}（${escapeXml(s.c || '')}）</div>
+                  <div class="text-[11px] text-slate-700">第一區約 600m／第二區約 4.6km 未經許可禁止攝影測量。</div>
+                  ${s.doc ? `<div class="text-[10px] text-slate-500">文號：${escapeXml(s.doc)}</div>` : ''}
+                  ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
+                </div>
+              `;
+              openCoordLinkedPopup(ev.latlng, html, { maxWidth: 280, offset: [0, -10] });
+            });
+            gjF.addTo(mapGroups.airspaceRed);
+          });
+        }
       }
 
       // ==========================================
@@ -4563,35 +4695,40 @@
         const proj = getActiveProject();
         if (!proj) return;
 
-        // 1. CAA Airspace Status & Compliance Check
+        // 1. Kenji Airspace Status & Compliance Check
         const statusEl = document.getElementById('lblAirspaceStatus');
         const compBox = document.getElementById('airspaceComplianceBox');
-        if (airspaceCache.features.length > 0) {
+        if (airspaceCache.features.length > 0 || airspaceCache.forts.length > 0) {
           const redCnt = airspaceCache.features.filter(x => x.level === 'red').length;
           const yelCnt = airspaceCache.features.filter(x => x.level === 'yellow').length;
+          const fortCnt = airspaceCache.forts.length;
           if (statusEl) {
-            statusEl.innerHTML = `已載入 <b>${escapeXml(airspaceCache.source)}</b>（${escapeXml(airspaceCache.loadedAt || '')}）：<span class="text-red-700 font-bold">紅區 ${redCnt} 處</span>、<span class="text-amber-800 font-bold">黃區 ${yelCnt} 處</span>。`;
+            statusEl.innerHTML = `已載入 <b>${escapeXml(airspaceCache.source)}</b>${airspaceCache.dataDate ? `（圖資日期 ${escapeXml(airspaceCache.dataDate)}）` : ''}：<span class="text-red-700 font-bold">紅區 ${redCnt}</span>、<span class="text-amber-800 font-bold">黃區 ${yelCnt}</span>${fortCnt > 0 ? `、<span class="text-teal-700 font-bold">要塞 ${fortCnt}</span>` : ''}。`;
           }
           const comp = evaluateAirspaceCompliance(proj);
           if (compBox) {
             compBox.classList.remove('hidden');
             if (comp.noProjectArea) {
               compBox.className = 'rounded-lg p-2.5 text-xs font-medium bg-slate-100 border border-slate-200 text-slate-700';
-              compBox.textContent = '本案尚未設定總區域或分區邊界，建立範圍後系統將自動比對紅／黃區重疊狀態。';
-            } else if (comp.redHits.length > 0) {
+              compBox.textContent = '本案尚未設定總區域或分區邊界，建立範圍後系統將自動比對紅／黃區與要塞堡壘重疊狀態。';
+            } else if (comp.redHits.length > 0 || comp.fortHits.length > 0) {
               compBox.className = 'rounded-lg p-2.5 text-xs font-bold bg-red-100 border border-red-300 text-red-900';
-              compBox.textContent = `⚠ 法規警示：本案範圍與 ${comp.redHits.length} 處「民航紅區（禁飛）」${comp.yellowHits.length > 0 ? `及 ${comp.yellowHits.length} 處「黃區」` : ''}重疊！起飛前請務必確認專案核准或排除為不用飛區。`;
+              const parts = [];
+              if (comp.redHits.length > 0) parts.push(`${comp.redHits.length} 處紅區（禁飛）`);
+              if (comp.fortHits.length > 0) parts.push(`${comp.fortHits.length} 處要塞堡壘（${comp.fortHits[0].site.n} ${comp.fortHits[0].zone}）`);
+              if (comp.yellowHits.length > 0) parts.push(`${comp.yellowHits.length} 處黃區（限高）`);
+              compBox.textContent = `⚠ 法規警示：本案範圍涉及 ${parts.join('、')}！起飛前請務必確認核准許可或排除為不用飛區。`;
             } else if (comp.yellowHits.length > 0) {
               compBox.className = 'rounded-lg p-2.5 text-xs font-bold bg-amber-100 border border-amber-300 text-amber-950';
-              compBox.textContent = `⚡ 限高提醒：本案範圍與 ${comp.yellowHits.length} 處「民航黃區（限高 60m）」重疊，超過 60m 之拍攝航線（如 70m 模式）請確認法規申請。`;
+              compBox.textContent = `⚡ 限高提醒：本案範圍與 ${comp.yellowHits.length} 處「黃區（限高 60m）」重疊，超過 60m 之拍攝航線（如 70m 模式）請確認法規申請。`;
             } else {
               compBox.className = 'rounded-lg p-2.5 text-xs font-semibold bg-emerald-100 border border-emerald-300 text-emerald-900';
-              compBox.textContent = '✓ 本案範圍目前未與已載入之紅／黃區重疊（實際起飛前仍請至「空拍前查一下」與民航局官網複查最新公告）。';
+              compBox.textContent = '✓ 本案範圍目前未與紅區、黃區或要塞堡壘重疊（起飛前仍請留意現場臨時公告）。';
             }
           }
         } else {
           if (statusEl && !airspaceCache.loading) {
-            statusEl.textContent = '尚未載入空域圖資。點擊「載入目前視野空域」可即時比對民航局紅／黃區，或點「空拍前查一下 (Kenji)」核對要塞堡壘法規。';
+            statusEl.textContent = '尚未載入空域圖資。點擊「載入 Kenji 空域圖資」或勾選上方紅／黃區即可即時載入（單機／雲端版皆適用）。';
           }
           if (compBox) compBox.classList.add('hidden');
         }
@@ -4978,7 +5115,9 @@
       document.getElementById('btnClearAirspace').addEventListener('click', function () {
         const proj = getActiveProject();
         airspaceCache.features = [];
+        airspaceCache.forts = [];
         airspaceCache.loadedAt = null;
+        airspaceCache.dataDate = '';
         airspaceCache.source = '';
         if (proj) { proj.showAirspaceRed = false; proj.showAirspaceYellow = false; }
         renderAirspaceLayersOnMap();

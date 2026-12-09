@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uav-survey-pwa-v5-0';
+const CACHE_NAME = 'uav-survey-pwa-v5-1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -59,8 +59,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Map tiles: network-first with cache fallback so visited field areas stay cached
-  if (url.hostname.includes('arcgisonline.com')) {
+  // Map tiles & Kenji airspace data: network-first with cache fallback so field areas stay cached
+  if (url.hostname.includes('arcgisonline.com') || url.hostname.includes('drone.kenjiphoto.co')) {
     event.respondWith(
       fetch(req)
         .then((resp) => {
