@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uav-survey-pwa-v4-10';
+const CACHE_NAME = 'uav-survey-pwa-v5-0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -33,8 +33,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Never cache Google Apps Script cloud API calls
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
+  // Never cache Google Apps Script cloud API calls or live Taiwan CAA airspace queries
+  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com') || url.hostname.includes('caa.gov.tw')) {
     return;
   }
 

@@ -188,6 +188,89 @@
       background: #0284c7;
       border: 1.5px solid #ffffff;
     }
+    .circle-handle-icon {
+      background: transparent;
+      border: none;
+    }
+    .circle-center-handle {
+      width: 22px;
+      height: 22px;
+      margin: 5px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid var(--c-color, #0284c7);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--c-color, #0284c7);
+      cursor: move;
+    }
+    .circle-radius-handle {
+      width: 24px;
+      height: 24px;
+      margin: 4px;
+      border-radius: 9999px;
+      background: var(--c-color, #0284c7);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: ew-resize;
+      transition: transform 0.12s ease;
+    }
+    .circle-radius-handle:hover {
+      transform: scale(1.18);
+    }
+    .circle-label-tooltip {
+      background: rgba(15, 23, 42, 0.84) !important;
+      border: 1px solid rgba(255, 255, 255, 0.5) !important;
+      color: #ffffff !important;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.3);
+    }
+    .obstacle-marker-icon {
+      background: transparent;
+      border: none;
+    }
+    .obstacle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42);
+      position: relative;
+      transform: translate(-50%, -100%);
+      cursor: pointer;
+    }
+    .obstacle-badge::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      border-width: 5px 4px 0 4px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+    }
+    .obstacle-high { background: #dc2626; }
+    .obstacle-medium { background: #d97706; }
+    .obstacle-low { background: #059669; }
     @keyframes flashHighlight {
       0%, 100% { box-shadow: 0 0 0 2px #0284c7; background-color: #f0f9ff; }
       50% { box-shadow: 0 0 0 4px #38bdf8; background-color: #e0f2fe; }
@@ -484,6 +567,18 @@
                 <input id="chkShowDiscrepancy" type="checkbox" class="rounded border-fuchsia-300 text-fuchsia-600 focus:ring-fuchsia-500" />
                 <span>模式落差區</span>
               </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold text-red-700 cursor-pointer select-none bg-red-50/80 hover:bg-red-100/80 px-2 py-1.5 rounded-lg border border-red-200" title="顯示民航局空域紅區（禁止區域）">
+                <input id="chkShowAirspaceRed" type="checkbox" class="rounded border-red-300 text-red-600 focus:ring-red-500" />
+                <span>紅區</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 cursor-pointer select-none bg-amber-50/80 hover:bg-amber-100/80 px-2 py-1.5 rounded-lg border border-amber-200" title="顯示民航局空域黃區（限高 60m／限航區域）">
+                <input id="chkShowAirspaceYellow" type="checkbox" class="rounded border-amber-300 text-amber-500 focus:ring-amber-500" />
+                <span>黃區</span>
+              </label>
+              <button id="btnQuickLoadAirspace" type="button" title="從民航局圖資載入目前地圖視野的紅／黃區空域" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-red-50 hover:border-red-300 text-slate-700 hover:text-red-700 text-xs font-semibold transition">
+                <i data-lucide="radar" class="w-3.5 h-3.5 text-red-600"></i>
+                <span class="hidden sm:inline">載入空域</span>
+              </button>
               <select id="selBasemap" aria-label="切換底圖" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
                 <option value="imagery">衛星影像</option>
                 <option value="street">街道地圖</option>
@@ -516,6 +611,34 @@
           </div>
         </div>
 
+        <!-- Safety Tool Banner: Interactive Radius Circle Drawing / Obstacle Placement -->
+        <div id="safetyToolBanner" class="hidden px-3 py-2.5 bg-indigo-50 border-b border-indigo-200 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-900 font-semibold">
+              <i data-lucide="compass" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              <span id="safetyBannerText">手拉半徑模式：點擊地圖設定圓心，再拖曳外緣控點或輸入半徑調整大小。</span>
+            </div>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <button id="btnFinishCircleDraw" type="button" class="hidden px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white">儲存圓形</button>
+              <button id="btnCancelSafetyTool" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700">取消</button>
+            </div>
+          </div>
+          <div id="circleLiveControls" class="hidden flex flex-wrap items-center justify-between gap-2 text-xs bg-white/90 rounded-lg border border-indigo-200 px-2.5 py-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label for="inpLiveCircleRadius" class="font-bold text-slate-700">半徑 (m)：</label>
+              <input id="inpLiveCircleRadius" type="number" min="5" max="20000" step="5" value="100" class="w-20 px-2 py-1 rounded border border-slate-300 font-mono font-bold text-slate-900 text-xs" />
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" data-circle-preset-r="30" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 font-semibold">30m</button>
+                <button type="button" data-circle-preset-r="50" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 font-semibold">50m</button>
+                <button type="button" data-circle-preset-r="100" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 font-semibold">100m</button>
+                <button type="button" data-circle-preset-r="200" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 font-semibold">200m</button>
+                <button type="button" data-circle-preset-r="500" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-slate-700 font-semibold">500m</button>
+              </div>
+            </div>
+            <span id="lblCircleLiveStats" class="font-mono text-[11px] font-semibold text-indigo-800">尚未設定圓心</span>
+          </div>
+        </div>
+
         <!-- Map Container -->
         <div id="map" class="w-full h-[calc(100dvh-255px)] min-h-[350px] lg:h-[560px] xl:h-[600px] bg-slate-200 relative"></div>
 
@@ -542,6 +665,12 @@
               <a id="lnkBarGoogleEarth" href="https://earth.google.com/web/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold transition">
                 <span>Google Earth ↗</span>
               </a>
+              <button id="btnBarKenjiCheck" type="button" title="複製座標並開啟「空拍前查一下 (drone.kenjiphoto.co)」核對空域與要塞法規" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-bold transition">
+                <span>空域查詢 ↗</span>
+              </button>
+              <button id="btnBarAddObstacle" type="button" title="在此座標位置新增障礙物高度標記" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold transition">
+                <span>＋ 障礙物</span>
+              </button>
               <button id="btnBarClearCoord" type="button" title="清除座標釘選點" class="p-1 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
@@ -557,6 +686,10 @@
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/65 border border-rose-600 inline-block"></span>不用飛區</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/35 border border-dashed border-amber-500 inline-block"></span>待飛缺口</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-fuchsia-500/50 border border-fuchsia-600 inline-block"></span>模式落差區</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500/45 border border-red-600 inline-block"></span>民航紅區</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/45 border border-amber-600 inline-block"></span>民航黃區</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border-2 border-indigo-600 bg-indigo-500/20 inline-block"></span>圓形規劃</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white inline-block"></span>障礙物</span>
           </div>
           <span id="mapStatusText" class="text-[11px] font-medium text-slate-500 truncate">顯示中：全部模式</span>
         </div>
@@ -564,34 +697,39 @@
 
       <!-- Right: Tabbed Control Panel -->
       <div id="panelColumn" class="hidden lg:flex lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex-col">
-        <!-- Desktop 5-Tab Header -->
-        <div class="hidden lg:grid grid-cols-5 border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-          <button type="button" data-tab="matrix" class="tab-btn tab-active py-3 px-1.5 flex items-center justify-center gap-1 transition">
+        <!-- Desktop 6-Tab Header -->
+        <div class="hidden lg:grid grid-cols-6 border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+          <button type="button" data-tab="matrix" class="tab-btn tab-active py-3 px-1 flex items-center justify-center gap-1 transition">
             <i data-lucide="grid-3x3" class="w-3.5 h-3.5 shrink-0"></i>
             <span>進度矩陣</span>
           </button>
-          <button type="button" data-tab="flights" class="tab-btn py-3 px-1.5 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
+          <button type="button" data-tab="flights" class="tab-btn py-3 px-1 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
             <i data-lucide="upload-cloud" class="w-3.5 h-3.5 shrink-0"></i>
             <span>每日回報</span>
           </button>
-          <button type="button" data-tab="zones" class="tab-btn py-3 px-1.5 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
+          <button type="button" data-tab="zones" class="tab-btn py-3 px-1 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
             <i data-lucide="map-pinned" class="w-3.5 h-3.5 shrink-0"></i>
             <span>範圍分區</span>
           </button>
-          <button type="button" data-tab="nfz" class="tab-btn py-3 px-1.5 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
+          <button type="button" data-tab="nfz" class="tab-btn py-3 px-1 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
             <i data-lucide="shield-alert" class="w-3.5 h-3.5 shrink-0"></i>
             <span>不用飛區</span>
           </button>
-          <button type="button" data-tab="modes" class="tab-btn py-3 px-1.5 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
+          <button type="button" data-tab="safety" class="tab-btn py-3 px-1 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
+            <i data-lucide="radar" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>空域安全</span>
+          </button>
+          <button type="button" data-tab="modes" class="tab-btn py-3 px-1 flex items-center justify-center gap-1 hover:bg-slate-100 transition">
             <i data-lucide="sliders" class="w-3.5 h-3.5 shrink-0"></i>
             <span>拍攝模式</span>
           </button>
         </div>
 
-        <!-- Mobile-only Sub-Switcher for Areas (Zones vs NFZ) -->
-        <div id="mobileAreasSubBar" class="hidden lg:hidden grid-cols-2 gap-1.5 p-2.5 border-b border-slate-200 bg-slate-50">
-          <button type="button" data-mobile-sub="zones" class="py-2 rounded-lg text-xs font-bold bg-sky-600 text-white transition">範圍 / 分區</button>
-          <button type="button" data-mobile-sub="nfz" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">不用飛排除區 (<span id="mobileNfzBadge">0</span>)</button>
+        <!-- Mobile-only Sub-Switcher for Areas (Zones vs NFZ vs Safety) -->
+        <div id="mobileAreasSubBar" class="hidden lg:hidden grid-cols-3 gap-1.5 p-2.5 border-b border-slate-200 bg-slate-50">
+          <button type="button" data-mobile-sub="zones" class="py-2 rounded-lg text-xs font-bold bg-sky-600 text-white transition">範圍分區</button>
+          <button type="button" data-mobile-sub="nfz" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">不用飛 (<span id="mobileNfzBadge">0</span>)</button>
+          <button type="button" data-mobile-sub="safety" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">空域安全</button>
         </div>
 
         <!-- Tab Panels Container -->
@@ -821,6 +959,145 @@
             </div>
           </div>
 
+          <!-- TAB 4.5: Airspace Safety, Quick Radius Shapes & Obstacles (空域安全與航前規劃) -->
+          <div id="panel-safety" class="tab-panel hidden space-y-4">
+            <!-- Section A: Taiwan CAA Red/Yellow Airspace & drone.kenjiphoto.co -->
+            <div class="bg-red-50/75 rounded-xl border border-red-200 p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="radar" class="w-4 h-4 text-red-600"></i>
+                    <span>台灣民航局空域紅／黃區 ＆ 法規檢核</span>
+                  </h2>
+                  <p class="text-[11px] text-slate-600 mt-0.5">即時疊加民航局紅／黃區空域，並可一鍵開啟「空拍前查一下」同步核對要塞堡壘法規。</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btnFetchCaaAirspace" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition shadow-sm">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>載入目前視野空域</span>
+                </button>
+                <button id="btnOpenKenjiAirspace" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>空拍前查一下 (Kenji) ↗</span>
+                </button>
+                <a href="https://drone.caa.gov.tw" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold transition">
+                  <span>民航局官網 ↗</span>
+                </a>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                <div class="flex items-center gap-3">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-red-800">
+                    <input id="chkPanelAirspaceRed" type="checkbox" class="rounded border-red-300 text-red-600 focus:ring-red-500" />
+                    <span>紅區（禁飛）</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-amber-800">
+                    <input id="chkPanelAirspaceYellow" type="checkbox" class="rounded border-amber-300 text-amber-500 focus:ring-amber-500" />
+                    <span>黃區（限高60m）</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold cursor-pointer transition" title="離線或無法連線時，可直接匯入 CAA GeoJSON / KML / KMZ 空域圖資">
+                    <i data-lucide="file-up" class="w-3 h-3"></i>
+                    <span>匯入空域檔</span>
+                    <input id="inpImportAirspaceFile" type="file" accept=".geojson,.json,.kml,.kmz,*/*" class="hidden" />
+                  </label>
+                  <button id="btnClearAirspace" type="button" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-600 text-[11px] font-semibold transition">清除</button>
+                </div>
+              </div>
+
+              <div id="lblAirspaceStatus" class="text-[11px] text-slate-600 bg-white/80 rounded-lg border border-red-200/80 px-2.5 py-1.5">
+                尚未載入空域圖資。點擊「載入目前視野空域」可即時比對民航局紅／黃區。
+              </div>
+
+              <div id="airspaceComplianceBox" class="hidden rounded-lg p-2.5 text-xs font-medium"></div>
+            </div>
+
+            <!-- Section B: Quick Map Radius / Circle Planning Tools -->
+            <div class="bg-indigo-50/75 rounded-xl border border-indigo-200 p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="circle-dot" class="w-4 h-4 text-indigo-600"></i>
+                    <span>快速手拉圓形／半徑規劃</span>
+                  </h2>
+                  <p class="text-[11px] text-slate-600 mt-0.5">在地圖上點圓心並手拉半徑調整大小，快速抓空域安全距離、圓形紅區或大樓環繞半徑。</p>
+                </div>
+                <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-800 cursor-pointer shrink-0">
+                  <input id="chkShowPlanningCircles" type="checkbox" checked class="rounded border-indigo-300 text-indigo-600" />
+                  <span>顯示</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="btnDrawCircleSafety" type="button" class="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-sky-800 text-[11px] font-bold transition">
+                  <i data-lucide="ruler" class="w-4 h-4 text-sky-600"></i>
+                  <span>安全距離圈</span>
+                </button>
+                <button id="btnDrawCircleRed" type="button" class="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-[11px] font-bold transition">
+                  <i data-lucide="ban" class="w-4 h-4 text-rose-600"></i>
+                  <span>圓形紅區</span>
+                </button>
+                <button id="btnDrawCircleOrbit" type="button" class="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-800 text-[11px] font-bold transition">
+                  <i data-lucide="orbit" class="w-4 h-4 text-indigo-600"></i>
+                  <span>大樓環繞圈</span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">已建立圓形規劃 (<span id="planningCircleCount">0</span>)</h3>
+              </div>
+              <div id="planningCircleListContainer" class="space-y-2"></div>
+            </div>
+
+            <!-- Section C: Highest Obstacle Height Markers & Priority Estimation -->
+            <div class="bg-amber-50/75 rounded-xl border border-amber-200 p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <i data-lucide="alert-octagon" class="w-4 h-4 text-amber-600"></i>
+                    <span>最高障礙物高度標記 ＆ 優先度預估</span>
+                  </h2>
+                  <p class="text-[11px] text-slate-600 mt-0.5">標記電塔、高樓、天線等最高障礙物高度，自動比對作業航高預估「高／中／低」風險優先度。</p>
+                </div>
+                <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-900 cursor-pointer shrink-0">
+                  <input id="chkShowObstacles" type="checkbox" checked class="rounded border-amber-300 text-amber-600" />
+                  <span>顯示</span>
+                </label>
+              </div>
+
+              <!-- Highest Obstacle & Safe RTH Summary -->
+              <div id="obstacleSummaryBox" class="rounded-lg bg-white border border-amber-200 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="text-[11px] text-slate-500">本案最高障礙物 / 建議安全返航 (RTH)</div>
+                  <div id="lblHighestObstacleInfo" class="font-bold text-slate-900 mt-0.5">尚無障礙物標記</div>
+                </div>
+                <div id="lblObstaclePriorityCounts" class="flex items-center gap-1 text-[11px] font-bold">
+                  <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700">高 0</span>
+                  <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">中 0</span>
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">低 0</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <button id="btnStartAddObstacle" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition shadow-sm">
+                  <i data-lucide="map-pin-plus" class="w-3.5 h-3.5"></i>
+                  <span>地圖點選標記障礙物</span>
+                </button>
+                <div id="obstaclePriorityFilterBar" class="flex items-center gap-1 text-[11px]">
+                  <button type="button" data-obs-filter="all" class="px-2 py-1 rounded bg-slate-900 text-white font-semibold">全部</button>
+                  <button type="button" data-obs-filter="high" class="px-2 py-1 rounded bg-white border border-red-200 text-red-700 font-semibold">高</button>
+                  <button type="button" data-obs-filter="medium" class="px-2 py-1 rounded bg-white border border-amber-200 text-amber-800 font-semibold">中</button>
+                  <button type="button" data-obs-filter="low" class="px-2 py-1 rounded bg-white border border-emerald-200 text-emerald-700 font-semibold">低</button>
+                </div>
+              </div>
+
+              <div id="obstacleListContainer" class="space-y-2"></div>
+            </div>
+          </div>
+
           <!-- TAB 5: Custom Shooting Modes Manager (自訂拍攝模式) -->
           <div id="panel-modes" class="tab-panel hidden space-y-4">
             <div class="bg-indigo-50/75 rounded-xl border border-indigo-200 p-3.5 space-y-2.5">
@@ -900,7 +1177,7 @@
 
   <!-- Desktop Footer -->
   <footer class="hidden lg:block bg-white border-t border-slate-200 py-2.5 px-4 text-center text-xs text-slate-500">
-    無人機測繪進度管制系統 v4.10（單機／雲端雙模式・多案件・自訂模式・自動勾稽・透視座標行動版）
+    無人機測繪進度管制系統 v5.0（單機／雲端雙模式・民航空域・半徑規劃・障礙物高程行動版）
   </footer>
 
   <!-- ========================================================= -->
@@ -1314,6 +1591,26 @@
             <span class="font-semibold text-amber-900">同時附上「已勾選模式之剩餘待飛缺口」資料夾</span>
           </label>
         </div>
+
+        <div class="rounded-xl border border-slate-200 p-3.5 space-y-2 bg-slate-50/60">
+          <div class="font-bold text-slate-800">3. 航前安全規劃圖層（選填）</div>
+          <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-indigo-400">
+            <span class="flex items-center gap-2">
+              <input id="chkKmzCircles" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span>
+              <span class="font-semibold text-slate-800">圓形規劃區（安全距離／圓形紅區／環繞半徑）</span>
+            </span>
+            <span id="lblKmzCirclesInfo" class="text-[11px] text-slate-500"></span>
+          </label>
+          <label class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-amber-400">
+            <span class="flex items-center gap-2">
+              <input id="chkKmzObstacles" type="checkbox" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+              <span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>
+              <span class="font-semibold text-slate-800">最高障礙物高度標記（含優先度與建議飛高）</span>
+            </span>
+            <span id="lblKmzObstaclesInfo" class="text-[11px] text-slate-500"></span>
+          </label>
+        </div>
       </div>
 
       <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
@@ -1510,7 +1807,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v4.10)</span>
+            <span>更新版本 (v5.0)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -1654,6 +1951,116 @@
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" class="modal-close px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100" data-target="modalSaveTemplate">取消</button>
         <button id="btnConfirmSaveTemplate" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">儲存範本</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Save / Edit Planning Circle -->
+  <div id="modalCircleSave" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="circleModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="circle-dot" class="w-5 h-5 text-indigo-600"></i>
+          <span>儲存圓形規劃範圍</span>
+        </h3>
+        <button type="button" class="modal-close p-1 rounded-lg hover:bg-slate-100 text-slate-500" data-target="modalCircleSave">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <input id="inpCircleId" type="hidden" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1" for="inpCircleName">區域名稱 *</label>
+          <input id="inpCircleName" type="text" placeholder="例如：機場邊界 200m 安全緩衝 / A棟大樓環繞圈" class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1" for="selCircleType">用途類型</label>
+            <select id="selCircleType" class="w-full text-sm rounded-lg border border-slate-300 px-2.5 py-2 bg-white">
+              <option value="safety_buffer">空域安全距離圈</option>
+              <option value="red_zone">圓形紅區 / 禁飛圈</option>
+              <option value="orbit_ring">大樓環繞半徑 (POI)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1" for="inpCircleRadiusModal">半徑（公尺 m）</label>
+            <input id="inpCircleRadiusModal" type="number" min="5" max="20000" step="1" class="w-full text-sm font-mono font-bold rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1" for="inpCircleNote">備註說明（選填）</label>
+          <input id="inpCircleNote" type="text" placeholder="例如：距離高鐵線 100m 退縮線 / 大樓寬度 35m 加安全距" class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div id="lblCircleModalMetrics" class="rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-2 text-[11px] text-indigo-900 font-mono"></div>
+        <label id="wrapCircleAlsoNfz" class="hidden flex items-center gap-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 cursor-pointer">
+          <input id="chkCircleAlsoNfz" type="checkbox" class="rounded border-rose-300 text-rose-600" />
+          <span class="font-semibold text-rose-900">同步轉為「本案不用飛區」（直接從應飛面積扣除）</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" class="modal-close px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100" data-target="modalCircleSave">取消</button>
+        <button id="btnConfirmCircleSave" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">確認儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Obstacle Height Marker -->
+  <div id="modalObstacleForm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="obstacleModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="alert-octagon" class="w-5 h-5 text-amber-600"></i>
+          <span>標記最高障礙物高度</span>
+        </h3>
+        <button type="button" class="modal-close p-1 rounded-lg hover:bg-slate-100 text-slate-500" data-target="modalObstacleForm">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <input id="inpObstacleId" type="hidden" />
+      <input id="inpObstacleLat" type="hidden" />
+      <input id="inpObstacleLng" type="hidden" />
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono text-[11px] text-slate-700">
+          <span>標記座標：</span>
+          <span id="lblObstacleModalCoords" class="font-bold text-slate-900">24.050000, 120.433300</span>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1" for="inpObstacleName">障礙物名稱 *</label>
+          <input id="inpObstacleName" type="text" placeholder="例如：高壓電塔 #3 / A棟頂樓避雷針" class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2" />
+          <div id="obstacleQuickNames" class="flex flex-wrap gap-1 mt-1.5">
+            <button type="button" data-obs-quick="高壓電塔" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium">高壓電塔</button>
+            <button type="button" data-obs-quick="大樓頂樓／避雷針" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium">大樓頂樓</button>
+            <button type="button" data-obs-quick="基地台天線" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium">基地台天線</button>
+            <button type="button" data-obs-quick="塔式起重機" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium">起重機</button>
+            <button type="button" data-obs-quick="山頭／高樹林" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium">山頭高樹</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1" for="inpObstacleHeight">障礙物高度（公尺 m）*</label>
+            <input id="inpObstacleHeight" type="number" min="1" max="1000" step="1" placeholder="例如：65" class="w-full text-sm font-mono font-bold rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1" for="selObstaclePriority">風險優先度</label>
+            <select id="selObstaclePriority" class="w-full text-sm rounded-lg border border-slate-300 px-2.5 py-2 bg-white font-semibold">
+              <option value="auto">自動依航高預估</option>
+              <option value="high">🔴 高優先（高風險）</option>
+              <option value="medium">🟠 中優先（中風險）</option>
+              <option value="low">🟢 低優先（低風險）</option>
+            </select>
+          </div>
+        </div>
+        <div id="lblObstacleAutoPreview" class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900">
+          輸入高度後自動比對本案最低作業航高，預估風險優先度與建議安全返航高度（RTH）。
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1" for="inpObstacleNote">備註說明（選填）</label>
+          <input id="inpObstacleNote" type="text" placeholder="例如：有細鋼索斜拉線、電線東西向跨越" class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" class="modal-close px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100" data-target="modalObstacleForm">取消</button>
+        <button id="btnConfirmObstacleSave" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white">儲存標記</button>
       </div>
     </div>
   </div>
@@ -2001,6 +2408,13 @@
           updatedAt: now,
           activeMapLayer: 'all',
           showGapOverlay: false,
+          showDiscrepancyOverlay: false,
+          showAirspaceRed: false,
+          showAirspaceYellow: false,
+          showPlanningCircles: true,
+          showObstacles: true,
+          planningCircles: [],
+          obstacles: [],
           masterBoundary: makeRectFeature(lon0, lat0, lon1, lat1, { name: '範例全案總區域（約 7.5 km²）' }),
           masterBoundaryName: '範例全案總區域（約 7.5 km²）',
           modes: standardModes,
@@ -2101,7 +2515,13 @@
           modes: [],
           zones: [],
           nfzList: [],
-          flights: []
+          flights: [],
+          planningCircles: [],
+          obstacles: [],
+          showAirspaceRed: false,
+          showAirspaceYellow: false,
+          showPlanningCircles: true,
+          showObstacles: true
         }, p || {});
 
         if (!Array.isArray(proj.modes)) proj.modes = [];
@@ -2116,6 +2536,8 @@
         if (!Array.isArray(proj.zones)) proj.zones = [];
         if (!Array.isArray(proj.nfzList)) proj.nfzList = [];
         if (!Array.isArray(proj.flights)) proj.flights = [];
+        if (!Array.isArray(proj.planningCircles)) proj.planningCircles = [];
+        if (!Array.isArray(proj.obstacles)) proj.obstacles = [];
         if (proj.activeMapLayer !== 'all' && !proj.modes.some(m => m.id === proj.activeMapLayer)) {
           proj.activeMapLayer = 'all';
         }
@@ -2703,6 +3125,12 @@
         styles += `<Style id="st_zone"><LineStyle><color>ffffffff</color><width>2.5</width></LineStyle><PolyStyle><color>18ffffff</color></PolyStyle></Style>`;
         styles += `<Style id="st_nfz"><LineStyle><color>ff2222ee</color><width>2</width></LineStyle><PolyStyle><color>882222ee</color></PolyStyle></Style>`;
         styles += `<Style id="st_gap"><LineStyle><color>ff00aaff</color><width>2.5</width></LineStyle><PolyStyle><color>4400ccff</color></PolyStyle></Style>`;
+        styles += `<Style id="st_circle_safety_buffer"><LineStyle><color>ffc78402</color><width>2.5</width></LineStyle><PolyStyle><color>33c78402</color></PolyStyle></Style>`;
+        styles += `<Style id="st_circle_red_zone"><LineStyle><color>ff2626dc</color><width>2.5</width></LineStyle><PolyStyle><color>552626dc</color></PolyStyle></Style>`;
+        styles += `<Style id="st_circle_orbit_ring"><LineStyle><color>ffed3a7c</color><width>2.5</width></LineStyle><PolyStyle><color>33ed3a7c</color></PolyStyle></Style>`;
+        styles += `<Style id="st_obs_high"><IconStyle><color>ff2626dc</color><scale>1.2</scale></IconStyle><LabelStyle><color>ff2626dc</color><scale>1.0</scale></LabelStyle></Style>`;
+        styles += `<Style id="st_obs_medium"><IconStyle><color>ff0677d9</color><scale>1.1</scale></IconStyle><LabelStyle><color>ff0677d9</color><scale>0.95</scale></LabelStyle></Style>`;
+        styles += `<Style id="st_obs_low"><IconStyle><color>ff699605</color><scale>1.0</scale></IconStyle><LabelStyle><color>ff699605</color><scale>0.9</scale></LabelStyle></Style>`;
         proj.modes.forEach(m => {
           const kmlPoly = hexToKmlColor(m.color, '99');
           const kmlLine = hexToKmlColor(m.color, 'ff');
@@ -2764,6 +3192,29 @@
           }
         }
 
+        if (cfg.includeCircles && Array.isArray(proj.planningCircles) && proj.planningCircles.length > 0) {
+          let cXml = '<Folder><name>圓形規劃區 (安全距離／圓形紅區／環繞半徑)</name>';
+          proj.planningCircles.forEach(c => {
+            const meta = CIRCLE_TYPE_META[c.type] || CIRCLE_TYPE_META.safety_buffer;
+            const polyFeat = circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM, 64);
+            const desc = `${meta.label}\n${formatCircleMetrics(c.radiusM, c.type)}${c.note ? '\n備註：' + c.note : ''}`;
+            cXml += `<Placemark><name>${escapeXml(c.name)} (R=${Math.round(c.radiusM)}m)</name><description>${escapeXml(desc)}</description><styleUrl>#st_circle_${escapeXml(c.type || 'safety_buffer')}</styleUrl>${featureToKmlGeometry(polyFeat)}</Placemark>`;
+          });
+          cXml += '</Folder>';
+          folders += cXml;
+        }
+
+        if (cfg.includeObstacles && Array.isArray(proj.obstacles) && proj.obstacles.length > 0) {
+          let oXml = '<Folder><name>最高障礙物高度標記</name>';
+          proj.obstacles.forEach(obs => {
+            const res = resolveObstaclePriority(obs, proj);
+            const desc = `高度：${obs.heightM} m\n風險優先度：${res.meta.label}\n建議安全返航高度 (RTH)：≥ ${res.safeRthM} m${obs.note ? '\n備註：' + obs.note : ''}`;
+            oXml += `<Placemark><name>[${res.meta.short}] ${escapeXml(obs.name)} (${obs.heightM}m)</name><description>${escapeXml(desc)}</description><styleUrl>#st_obs_${res.level}</styleUrl><Point><altitudeMode>relativeToGround</altitudeMode><coordinates>${obs.lng},${obs.lat},${obs.heightM}</coordinates></Point></Placemark>`;
+          });
+          oXml += '</Folder>';
+          folders += oXml;
+        }
+
         return `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
@@ -2811,6 +3262,11 @@
         nfz: L.layerGroup().addTo(map),
         gap: L.layerGroup().addTo(map),
         discrepancy: L.layerGroup().addTo(map),
+        airspaceRed: L.layerGroup().addTo(map),
+        airspaceYellow: L.layerGroup().addTo(map),
+        planningCircles: L.layerGroup().addTo(map),
+        circleEditor: L.layerGroup().addTo(map),
+        obstacles: L.layerGroup().addTo(map),
         highlight: L.layerGroup().addTo(map),
         clickedPin: L.layerGroup().addTo(map),
         userLocation: L.layerGroup().addTo(map),
@@ -3283,6 +3739,11 @@
           });
           gjNfz.addTo(mapGroups.nfz);
         });
+
+        // 5. CAA Airspace Red/Yellow, Planning Circles & Obstacle Height Markers
+        renderAirspaceLayersOnMap();
+        renderPlanningCirclesOnMap();
+        renderObstaclesOnMap();
       }
 
       function fitMapToProject() {
@@ -3311,6 +3772,920 @@
             map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], { padding: [40, 40], maxZoom: 16 });
           } catch (e) {}
         }, switchMobileToMap && isMobileViewport() ? 80 : 0);
+      }
+
+      // ==========================================
+      // 8.2 Taiwan CAA Airspace (Red/Yellow) & drone.kenjiphoto.co Integration
+      // ==========================================
+      const KENJI_AIRSPACE_URL = 'https://drone.kenjiphoto.co/';
+      const CAA_AIRSPACE_ENDPOINTS = [
+        'https://dronegis.caa.gov.tw/server/rest/services/Hosted/UAV_fs_ryg/FeatureServer/0/query',
+        'https://dronegis.caa.gov.tw/arcgis/rest/services/Hosted/UAV_fs_ryg/FeatureServer/0/query'
+      ];
+      let airspaceCache = {
+        features: [], // [{ level: 'red'|'yellow', name, agency, restriction, heightLimit, feature }]
+        loadedAt: null,
+        source: '',
+        loading: false
+      };
+
+      function classifyAirspaceFeature(feat) {
+        const props = (feat && feat.properties) ? feat.properties : {};
+        const pick = (keys) => {
+          for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            for (const pk of Object.keys(props)) {
+              if (pk.toLowerCase() === k.toLowerCase() && props[pk] !== null && props[pk] !== undefined && String(props[pk]).trim() !== '') {
+                return String(props[pk]).trim();
+              }
+            }
+          }
+          return '';
+        };
+        const rawName = pick(['name', 'area_name', 'areaname', 'title', 'zone_name', 'place', 'location', 'county', '名稱', '空域名稱', '區域名稱']) || '民航局管制空域';
+        const rawAgency = pick(['agency', 'authority', 'org', 'unit', 'dept', 'management', '主管機關', '機關名稱']) || '';
+        const rawRestriction = pick(['restriction', 'memo', 'note', 'desc', 'description', 'remark', 'rule', '備註', '說明', '限制條件']) || '';
+        const rawHeight = pick(['height', 'height_limit', 'limit', 'altitude', 'alt', '限高', '高度限制']) || '';
+        const rawType = pick(['type', 'color', 'level', 'category', 'kind', 'zone_type', '燈號', '類別', '分級']);
+        const combined = (rawType + ' ' + rawName + ' ' + rawRestriction + ' ' + rawHeight).toLowerCase();
+
+        let level = 'red';
+        if (rawType === '2' || /yellow|黃區|黃色|限航|限高|60\s*m|60公尺|200呎|200\s*ft/.test(combined)) {
+          level = 'yellow';
+        }
+        if (rawType === '1' || /red|紅區|紅色|禁航|禁止飛行|禁止區域|禁飛|要塞|軍事|機場四周禁止|prohibited/.test(combined)) {
+          level = 'red';
+        }
+        return {
+          level,
+          name: rawName,
+          agency: rawAgency,
+          restriction: rawRestriction,
+          heightLimit: rawHeight || (level === 'yellow' ? '限高 60 公尺（200 呎）' : '禁止遙控無人機活動'),
+          feature: feat
+        };
+      }
+
+      function normalizeAirspaceGeoJson(geojson) {
+        const rawFeats = [];
+        if (geojson && geojson.type === 'FeatureCollection' && Array.isArray(geojson.features)) {
+          geojson.features.forEach(f => rawFeats.push(f));
+        } else if (geojson && geojson.type === 'Feature') {
+          rawFeats.push(geojson);
+        }
+        const out = [];
+        rawFeats.forEach(f => {
+          if (!f || !f.geometry) return;
+          if (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon') {
+            out.push(classifyAirspaceFeature(f));
+          }
+        });
+        return out;
+      }
+
+      function openKenjiAirspaceCheck(lat, lng) {
+        let targetLat = lat, targetLng = lng;
+        if (targetLat === undefined || targetLng === undefined || isNaN(targetLat) || isNaN(targetLng)) {
+          if (lastClickedCoord) {
+            targetLat = lastClickedCoord.lat;
+            targetLng = lastClickedCoord.lng;
+          } else {
+            const proj = getActiveProject();
+            if (proj && proj.masterBoundary) {
+              const c = computeCenter(proj.masterBoundary);
+              targetLat = c[1]; targetLng = c[0];
+            } else if (typeof map.getCenter === 'function') {
+              const mc = map.getCenter();
+              targetLat = mc.lat; targetLng = mc.lng;
+            }
+          }
+        }
+        if (targetLat !== undefined && targetLng !== undefined && !isNaN(targetLat) && !isNaN(targetLng)) {
+          const decStr = formatDecimalCoord(targetLat, targetLng);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(decStr).catch(() => {});
+          }
+          showToast(`已複製座標 (${decStr}) 並開啟「空拍前查一下 (drone.kenjiphoto.co)」核對紅黃區與要塞法規`, 'info');
+        }
+        window.open(KENJI_AIRSPACE_URL, '_blank', 'noopener,noreferrer');
+      }
+
+      async function fetchCaaAirspaceForCurrentView() {
+        const proj = getActiveProject();
+        if (airspaceCache.loading) return;
+        airspaceCache.loading = true;
+        const statusEl = document.getElementById('lblAirspaceStatus');
+        if (statusEl) statusEl.textContent = '正在連線台灣民航局空域圖資（dronegis.caa.gov.tw）查詢目前地圖範圍...';
+
+        // Compute query bbox from map viewport (or active project boundary fallback)
+        let xmin = 120.2, ymin = 23.8, xmax = 120.7, ymax = 24.3;
+        try {
+          if (typeof map.getBounds === 'function') {
+            const b = map.getBounds();
+            if (b && typeof b.getWest === 'function') {
+              const padX = Math.max(0.02, (b.getEast() - b.getWest()) * 0.2);
+              const padY = Math.max(0.02, (b.getNorth() - b.getSouth()) * 0.2);
+              xmin = b.getWest() - padX;
+              ymin = b.getSouth() - padY;
+              xmax = b.getEast() + padX;
+              ymax = b.getNorth() + padY;
+            }
+          } else if (proj && proj.masterBoundary) {
+            const bb = computeBbox(proj.masterBoundary);
+            xmin = bb[0] - 0.05; ymin = bb[1] - 0.05; xmax = bb[2] + 0.05; ymax = bb[3] + 0.05;
+          }
+        } catch (e) {}
+
+        const qs = new URLSearchParams({
+          where: '1=1',
+          geometry: `${xmin.toFixed(5)},${ymin.toFixed(5)},${xmax.toFixed(5)},${ymax.toFixed(5)}`,
+          geometryType: 'esriGeometryEnvelope',
+          spatialRel: 'esriSpatialRelIntersects',
+          inSR: '4326',
+          outSR: '4326',
+          outFields: '*',
+          returnGeometry: 'true',
+          resultRecordCount: '300',
+          f: 'geojson'
+        }).toString();
+
+        let fetchedData = null;
+        let lastErr = '';
+        for (let i = 0; i < CAA_AIRSPACE_ENDPOINTS.length; i++) {
+          const url = `${CAA_AIRSPACE_ENDPOINTS[i]}?${qs}`;
+          try {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+            const resp = await fetch(url, { mode: 'cors', signal: ctrl ? ctrl.signal : undefined });
+            if (timer) clearTimeout(timer);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const json = await resp.json();
+            if (json && json.error) throw new Error(json.error.message || 'ArcGIS Error');
+            if (json && (json.type === 'FeatureCollection' || Array.isArray(json.features))) {
+              fetchedData = json;
+              break;
+            }
+          } catch (err) {
+            lastErr = err && err.message ? err.message : '網路連線受限';
+          }
+        }
+        airspaceCache.loading = false;
+
+        if (fetchedData) {
+          const items = normalizeAirspaceGeoJson(fetchedData);
+          airspaceCache.features = items;
+          airspaceCache.loadedAt = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+          airspaceCache.source = '民航局即時圖資 (CAA)';
+          if (proj) {
+            proj.showAirspaceRed = true;
+            proj.showAirspaceYellow = true;
+          }
+          renderAirspaceLayersOnMap();
+          renderSafetyTab();
+          const redCnt = items.filter(x => x.level === 'red').length;
+          const yelCnt = items.filter(x => x.level === 'yellow').length;
+          showToast(`已載入民航局空域圖資：紅區 ${redCnt} 筆、黃區 ${yelCnt} 筆`, 'success');
+        } else {
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="text-rose-700 font-semibold">無法直接連線民航局伺服器（${escapeXml(lastErr)}，可能受瀏覽器 CORS 或網路限制）。</span><br/>請改點上方「<b>空拍前查一下 (Kenji) ↗</b>」即時查詢，或點「<b>匯入空域檔</b>」載入本機 GeoJSON / KML 空域圖資。`;
+          }
+          showToast('民航局即時圖資受限，可使用「空拍前查一下 (Kenji)」或手動匯入空域 GeoJSON/KML', 'info');
+        }
+      }
+
+      async function importAirspaceFile(file) {
+        if (!file) return;
+        const proj = getActiveProject();
+        try {
+          const lower = (file.name || '').toLowerCase();
+          let items = [];
+          if (lower.endsWith('.geojson') || lower.endsWith('.json')) {
+            const txt = await file.text();
+            const parsed = JSON.parse(txt);
+            items = normalizeAirspaceGeoJson(parsed);
+          } else {
+            const feats = await parseFileToFeatures(file);
+            items = feats.map(item => classifyAirspaceFeature(Object.assign({}, item.feature, {
+              properties: Object.assign({ name: item.name || file.name }, item.feature.properties || {})
+            })));
+          }
+          if (items.length === 0) {
+            showToast('檔案中未偵測到有效空域多邊形', 'error');
+            return;
+          }
+          airspaceCache.features = items;
+          airspaceCache.loadedAt = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+          airspaceCache.source = `匯入檔案 (${file.name})`;
+          if (proj) {
+            proj.showAirspaceRed = true;
+            proj.showAirspaceYellow = true;
+          }
+          renderAirspaceLayersOnMap();
+          renderSafetyTab();
+          const redCnt = items.filter(x => x.level === 'red').length;
+          const yelCnt = items.filter(x => x.level === 'yellow').length;
+          showToast(`已匯入空域圖資：紅區 ${redCnt} 筆、黃區 ${yelCnt} 筆`, 'success');
+        } catch (err) {
+          showToast('匯入空域檔案失敗：' + err.message, 'error');
+        }
+      }
+
+      function evaluateAirspaceCompliance(proj) {
+        if (!proj || airspaceCache.features.length === 0) {
+          return { loaded: false, redHits: [], yellowHits: [] };
+        }
+        let targetArea = proj.masterBoundary || null;
+        if (!targetArea && proj.zones.length > 0) {
+          targetArea = unionMany(proj.zones.map(z => z.feature).filter(Boolean));
+        }
+        if (!targetArea) {
+          return { loaded: true, noProjectArea: true, redHits: [], yellowHits: [] };
+        }
+        const redHits = [];
+        const yellowHits = [];
+        airspaceCache.features.forEach(item => {
+          const inter = safeIntersect(targetArea, item.feature);
+          if (inter && areaKm2(inter) > 0.00001) {
+            if (item.level === 'red') redHits.push(item);
+            else yellowHits.push(item);
+          }
+        });
+        return { loaded: true, noProjectArea: false, redHits, yellowHits };
+      }
+
+      function renderAirspaceLayersOnMap() {
+        const proj = getActiveProject();
+        mapGroups.airspaceRed.clearLayers();
+        mapGroups.airspaceYellow.clearLayers();
+        if (!proj) return;
+
+        const showRed = Boolean(proj.showAirspaceRed);
+        const showYellow = Boolean(proj.showAirspaceYellow);
+
+        // Sync toolbar & panel checkboxes
+        ['chkShowAirspaceRed', 'chkPanelAirspaceRed'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = showRed;
+        });
+        ['chkShowAirspaceYellow', 'chkPanelAirspaceYellow'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = showYellow;
+        });
+
+        airspaceCache.features.forEach((item, idx) => {
+          const isRed = item.level === 'red';
+          if (isRed && !showRed) return;
+          if (!isRed && !showYellow) return;
+
+          const gj = L.geoJSON(item.feature, {
+            style: isRed
+              ? { color: '#dc2626', weight: 2, dashArray: '5, 4', fillColor: '#ef4444', fillOpacity: 0.28 }
+              : { color: '#d97706', weight: 2, dashArray: '5, 4', fillColor: '#fbbf24', fillOpacity: 0.24 }
+          });
+          gj.on('click', function (ev) {
+            if (drawMode || circleTool.active || obstaclePlaceMode) return;
+            lastPolygonPopupAt = Date.now();
+            updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
+            const badgeHtml = isRed
+              ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">🔴 民航紅區（禁止）</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold">🟡 民航黃區（限高）</span>';
+            const html = `
+              <div class="text-xs space-y-1.5 min-w-[220px] max-w-[285px]">
+                <div class="flex items-center justify-between gap-1.5">${badgeHtml}</div>
+                <div class="font-bold text-slate-950 text-xs">${escapeXml(item.name)}</div>
+                ${item.agency ? `<div class="text-[11px] text-slate-700">主管機關：<b>${escapeXml(item.agency)}</b></div>` : ''}
+                <div class="text-[11px] text-slate-800">限制：<b>${escapeXml(item.heightLimit)}</b></div>
+                ${item.restriction ? `<div class="text-[11px] text-slate-600 max-h-20 overflow-y-auto">${escapeXml(item.restriction)}</div>` : ''}
+                <div class="pt-1 flex flex-wrap gap-1">
+                  <button type="button" data-airspace-to-nfz="${idx}" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold transition" style="text-shadow:none">＋ 轉為本案不用飛區</button>
+                  <button type="button" data-open-kenji="1" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition" style="text-shadow:none">Kenji 複查 ↗</button>
+                </div>
+                ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
+              </div>
+            `;
+            openCoordLinkedPopup(ev.latlng, html, { maxWidth: 300, offset: [0, -10] });
+          });
+          gj.addTo(isRed ? mapGroups.airspaceRed : mapGroups.airspaceYellow);
+        });
+      }
+
+      // ==========================================
+      // 8.3 Quick Map Radius / Circle Planning Tool
+      // ==========================================
+      const CIRCLE_TYPE_META = {
+        safety_buffer: { label: '空域安全距離圈', short: '安全距', color: '#0284c7', dashArray: '6, 5', fillOpacity: 0.14, badgeClass: 'bg-sky-100 text-sky-800' },
+        red_zone:      { label: '圓形紅區 / 禁飛圈', short: '圓形紅區', color: '#dc2626', dashArray: '', fillOpacity: 0.26, badgeClass: 'bg-red-100 text-red-700' },
+        orbit_ring:    { label: '大樓環繞半徑', short: '環繞半徑', color: '#7c3aed', dashArray: '4, 4', fillOpacity: 0.14, badgeClass: 'bg-indigo-100 text-indigo-800' }
+      };
+
+      let circleTool = {
+        active: false,
+        type: 'safety_buffer',
+        editId: null,
+        center: null, // [lat, lng]
+        radiusM: 100
+      };
+      let circleLastHandleAt = 0;
+      let obstaclePlaceMode = false;
+      let activeObstacleFilter = 'all';
+
+      function haversineMeters(lat1, lng1, lat2, lng2) {
+        const R = 6371000;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function destinationPoint(lat, lng, distMeters, bearingDeg) {
+        const R = 6371000;
+        const brng = bearingDeg * Math.PI / 180;
+        const lat1 = lat * Math.PI / 180;
+        const lng1 = lng * Math.PI / 180;
+        const ang = distMeters / R;
+        const lat2 = Math.asin(Math.sin(lat1) * Math.cos(ang) + Math.cos(lat1) * Math.sin(ang) * Math.cos(brng));
+        const lng2 = lng1 + Math.atan2(Math.sin(brng) * Math.sin(ang) * Math.cos(lat1), Math.cos(ang) - Math.sin(lat1) * Math.sin(lat2));
+        return [lat2 * 180 / Math.PI, lng2 * 180 / Math.PI];
+      }
+
+      function circleToGeoJsonPolygon(lat, lng, radiusM, steps) {
+        const n = steps || 64;
+        const ring = [];
+        for (let i = 0; i <= n; i++) {
+          const bearing = (i % n) * (360 / n);
+          const pt = destinationPoint(lat, lng, radiusM, bearing);
+          ring.push([Number(pt[1].toFixed(6)), Number(pt[0].toFixed(6))]);
+        }
+        return makePolygonFeature([ring], { radiusM });
+      }
+
+      function formatCircleMetrics(radiusM, type) {
+        const r = Math.max(1, Number(radiusM) || 1);
+        const diam = r * 2;
+        const circ = 2 * Math.PI * r;
+        const aKm2 = (Math.PI * r * r) / 1e6;
+        const base = `半徑 ${Math.round(r)}m｜直徑 ${Math.round(diam)}m｜周長 ${Math.round(circ)}m｜面積 ${aKm2.toFixed(4)} km²`;
+        if (type === 'orbit_ring') {
+          const estSec = Math.round(circ / 5); // ~5 m/s typical building orbit speed
+          return `${base}（5m/s 繞飛約 ${estSec} 秒）`;
+        }
+        return base;
+      }
+
+      function stopSafetyTools() {
+        circleTool.active = false;
+        circleTool.editId = null;
+        circleTool.center = null;
+        obstaclePlaceMode = false;
+        mapGroups.circleEditor.clearLayers();
+        map.getContainer().classList.remove('drawing-active');
+        map.getContainer().style.cursor = '';
+        const banner = document.getElementById('safetyToolBanner');
+        const liveCtrl = document.getElementById('circleLiveControls');
+        const btnSave = document.getElementById('btnFinishCircleDraw');
+        if (banner) banner.classList.add('hidden');
+        if (liveCtrl) liveCtrl.classList.add('hidden');
+        if (btnSave) btnSave.classList.add('hidden');
+      }
+
+      function startCircleDrawMode(type, existingCircle) {
+        if (drawMode) stopDrawMode();
+        stopSafetyTools();
+        map.closePopup();
+
+        const meta = CIRCLE_TYPE_META[type] || CIRCLE_TYPE_META.safety_buffer;
+        circleTool.active = true;
+        circleTool.type = existingCircle ? existingCircle.type : type;
+        circleTool.editId = existingCircle ? existingCircle.id : null;
+        circleTool.center = existingCircle ? [existingCircle.lat, existingCircle.lng] : null;
+        circleTool.radiusM = existingCircle ? existingCircle.radiusM : (type === 'orbit_ring' ? 50 : 100);
+
+        if (isMobileViewport()) setMobileTab('map');
+
+        const banner = document.getElementById('safetyToolBanner');
+        const liveCtrl = document.getElementById('circleLiveControls');
+        const btnSave = document.getElementById('btnFinishCircleDraw');
+        const txt = document.getElementById('safetyBannerText');
+        const inpR = document.getElementById('inpLiveCircleRadius');
+        if (banner) banner.classList.remove('hidden');
+        if (liveCtrl) liveCtrl.classList.remove('hidden');
+        if (btnSave) btnSave.classList.toggle('hidden', !circleTool.center);
+        if (inpR) inpR.value = String(Math.round(circleTool.radiusM));
+        if (txt) {
+          txt.textContent = existingCircle
+            ? `調整「${existingCircle.name}」：拖曳中心移動位置、拖曳外緣「↔」控點或輸入半徑微調，完成後按「儲存圓形」。`
+            : `手拉「${meta.label}」：點擊地圖設定圓心，再拖曳外緣「↔」控點或點選外緣調整半徑。`;
+        }
+        map.getContainer().style.cursor = 'crosshair';
+        renderCircleEditorPreview();
+        setTimeout(() => map.invalidateSize(), 60);
+      }
+
+      function handleCircleMapClick(lat, lng) {
+        if (!circleTool.center) {
+          circleTool.center = [lat, lng];
+        } else {
+          const dist = Math.max(5, Math.min(20000, Math.round(haversineMeters(circleTool.center[0], circleTool.center[1], lat, lng))));
+          circleTool.radiusM = dist;
+          const inpR = document.getElementById('inpLiveCircleRadius');
+          if (inpR) inpR.value = String(dist);
+        }
+        const btnSave = document.getElementById('btnFinishCircleDraw');
+        if (btnSave) btnSave.classList.remove('hidden');
+        renderCircleEditorPreview();
+      }
+
+      function renderCircleEditorPreview() {
+        mapGroups.circleEditor.clearLayers();
+        const statsEl = document.getElementById('lblCircleLiveStats');
+        if (!circleTool.active || !circleTool.center) {
+          if (statsEl) statsEl.textContent = '請點擊地圖設定圓心位置';
+          return;
+        }
+        const meta = CIRCLE_TYPE_META[circleTool.type] || CIRCLE_TYPE_META.safety_buffer;
+        const [cLat, cLng] = circleTool.center;
+        const rM = Math.max(5, Number(circleTool.radiusM) || 50);
+        const edgePt = destinationPoint(cLat, cLng, rM, 90);
+
+        if (statsEl) statsEl.textContent = formatCircleMetrics(rM, circleTool.type);
+
+        // Main live circle (use polygon approximation via L.polygon so it works identically in Leaflet & lightweight mocks)
+        const polyPts = circleToGeoJsonPolygon(cLat, cLng, rM, 64).geometry.coordinates[0].map(p => [p[1], p[0]]);
+        L.polygon(polyPts, {
+          color: meta.color, weight: 2.5, dashArray: meta.dashArray,
+          fillColor: meta.color, fillOpacity: meta.fillOpacity, interactive: false
+        }).addTo(mapGroups.circleEditor);
+
+        // Orbit ring inner safety reference circle (50% radius)
+        if (circleTool.type === 'orbit_ring') {
+          const innerPts = circleToGeoJsonPolygon(cLat, cLng, rM * 0.5, 48).geometry.coordinates[0].map(p => [p[1], p[0]]);
+          L.polygon(innerPts, {
+            color: meta.color, weight: 1.5, dashArray: '3, 5', fill: false, interactive: false
+          }).addTo(mapGroups.circleEditor);
+        }
+
+        // Radius measuring line
+        L.polyline([circleTool.center, edgePt], {
+          color: meta.color, weight: 2, dashArray: '4, 4', interactive: false
+        }).addTo(mapGroups.circleEditor);
+
+        // Draggable Center Handle
+        const centerMarker = L.marker(circleTool.center, {
+          draggable: true,
+          icon: L.divIcon({
+            className: 'circle-handle-icon',
+            html: `<div class="circle-center-handle" style="--c-color:${meta.color}" title="拖曳移動圓心位置">✚</div>`,
+            iconSize: [32, 32], iconAnchor: [16, 16]
+          }),
+          zIndexOffset: 1200
+        });
+        centerMarker.on('drag', function (ev) {
+          circleLastHandleAt = Date.now();
+          const ll = ev.target.getLatLng();
+          circleTool.center = [ll.lat, ll.lng];
+          renderCircleEditorPreview();
+        });
+        centerMarker.on('dragend', function (ev) {
+          circleLastHandleAt = Date.now();
+          const ll = ev.target.getLatLng();
+          circleTool.center = [ll.lat, ll.lng];
+          renderCircleEditorPreview();
+        });
+        centerMarker.addTo(mapGroups.circleEditor);
+
+        // Draggable Edge Radius Resize Handle
+        const edgeMarker = L.marker(edgePt, {
+          draggable: true,
+          icon: L.divIcon({
+            className: 'circle-handle-icon',
+            html: `<div class="circle-radius-handle" style="--c-color:${meta.color}" title="左右/向外拖曳調整半徑大小">↔</div>`,
+            iconSize: [32, 32], iconAnchor: [16, 16]
+          }),
+          zIndexOffset: 1250
+        });
+        const updateRadiusFromEdge = function (ev) {
+          circleLastHandleAt = Date.now();
+          const ll = ev.target.getLatLng();
+          const dist = Math.max(5, Math.min(20000, Math.round(haversineMeters(circleTool.center[0], circleTool.center[1], ll.lat, ll.lng))));
+          circleTool.radiusM = dist;
+          const inpR = document.getElementById('inpLiveCircleRadius');
+          if (inpR) inpR.value = String(dist);
+          if (statsEl) statsEl.textContent = formatCircleMetrics(dist, circleTool.type);
+        };
+        edgeMarker.on('drag', updateRadiusFromEdge);
+        edgeMarker.on('dragend', function (ev) {
+          updateRadiusFromEdge(ev);
+          renderCircleEditorPreview();
+        });
+        edgeMarker.addTo(mapGroups.circleEditor);
+
+        // Live Radius Tooltip at midpoint of radius line
+        const midPt = [(cLat + edgePt[0]) / 2, (cLng + edgePt[1]) / 2];
+        L.tooltip({ permanent: true, direction: 'top', className: 'circle-label-tooltip' })
+          .setLatLng(midPt)
+          .setContent(`R = ${Math.round(rM)} m`)
+          .addTo(mapGroups.circleEditor);
+      }
+
+      function openCircleSaveModal() {
+        const proj = getActiveProject();
+        if (!proj || !circleTool.center) {
+          showToast('請先在地圖上點擊設定圓心位置', 'error');
+          return;
+        }
+        const existing = circleTool.editId ? proj.planningCircles.find(c => c.id === circleTool.editId) : null;
+        const meta = CIRCLE_TYPE_META[circleTool.type] || CIRCLE_TYPE_META.safety_buffer;
+        document.getElementById('circleModalTitle').innerHTML = `<i data-lucide="circle-dot" class="w-5 h-5 text-indigo-600"></i><span>${existing ? '更新圓形規劃範圍' : '儲存圓形規劃範圍'}</span>`;
+        document.getElementById('inpCircleId').value = existing ? existing.id : '';
+        document.getElementById('inpCircleName').value = existing ? existing.name : `${meta.short} ${Math.round(circleTool.radiusM)}m`;
+        document.getElementById('selCircleType').value = circleTool.type;
+        document.getElementById('inpCircleRadiusModal').value = String(Math.round(circleTool.radiusM));
+        document.getElementById('inpCircleNote').value = existing ? (existing.note || '') : '';
+        document.getElementById('lblCircleModalMetrics').textContent = formatCircleMetrics(circleTool.radiusM, circleTool.type);
+
+        const wrapNfz = document.getElementById('wrapCircleAlsoNfz');
+        const chkNfz = document.getElementById('chkCircleAlsoNfz');
+        if (wrapNfz && chkNfz) {
+          const isRed = circleTool.type === 'red_zone' && !existing;
+          wrapNfz.classList.toggle('hidden', !isRed);
+          chkNfz.checked = false;
+        }
+        openModal('modalCircleSave');
+      }
+
+      function convertCircleToNfz(circleObj) {
+        const proj = getActiveProject();
+        if (!proj || !circleObj) return;
+        const polyFeat = circleToGeoJsonPolygon(circleObj.lat, circleObj.lng, circleObj.radiusM, 64);
+        proj.nfzList.push({
+          id: 'nfz_c_' + Date.now().toString(36),
+          name: `${circleObj.name} (R=${Math.round(circleObj.radiusM)}m)`,
+          note: circleObj.note || '由圓形規劃區轉入之不用飛排除區',
+          active: true,
+          feature: polyFeat
+        });
+        touchProject(proj);
+        refreshWorkspace();
+        showToast(`已將「${circleObj.name}」轉入本案不用飛區並扣除應飛面積`, 'success');
+      }
+
+      function renderPlanningCirclesOnMap() {
+        const proj = getActiveProject();
+        mapGroups.planningCircles.clearLayers();
+        if (!proj) return;
+        const chk = document.getElementById('chkShowPlanningCircles');
+        if (chk) chk.checked = proj.showPlanningCircles !== false;
+        if (proj.showPlanningCircles === false) return;
+
+        (proj.planningCircles || []).forEach(c => {
+          const meta = CIRCLE_TYPE_META[c.type] || CIRCLE_TYPE_META.safety_buffer;
+          const feat = circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM, 64);
+          const gj = L.geoJSON(feat, {
+            style: { color: meta.color, weight: 2.2, dashArray: meta.dashArray, fillColor: meta.color, fillOpacity: meta.fillOpacity }
+          });
+          gj.on('click', function (ev) {
+            if (drawMode || circleTool.active || obstaclePlaceMode) return;
+            lastPolygonPopupAt = Date.now();
+            updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
+            const html = `
+              <div class="text-xs space-y-1.5 min-w-[215px]">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${meta.badgeClass}">${escapeXml(meta.label)}</span>
+                  <span class="font-mono font-bold text-slate-900">R = ${Math.round(c.radiusM)} m</span>
+                </div>
+                <div class="font-bold text-slate-950">${escapeXml(c.name)}</div>
+                <div class="text-[11px] text-slate-700">${escapeXml(formatCircleMetrics(c.radiusM, c.type))}</div>
+                ${c.note ? `<div class="text-[11px] text-slate-600">${escapeXml(c.note)}</div>` : ''}
+                <div class="pt-1 flex flex-wrap gap-1">
+                  <button type="button" data-circle-edit="${escapeXml(c.id)}" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold" style="text-shadow:none">調整半徑</button>
+                  <button type="button" data-circle-to-nfz="${escapeXml(c.id)}" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold" style="text-shadow:none">轉不用飛區</button>
+                  <button type="button" data-circle-del="${escapeXml(c.id)}" class="px-2 py-1 rounded bg-white/85 hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold">刪除</button>
+                </div>
+                ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
+              </div>
+            `;
+            openCoordLinkedPopup(ev.latlng, html, { maxWidth: 295, offset: [0, -10] });
+          });
+          gj.addTo(mapGroups.planningCircles);
+
+          // Orbit ring inner reference circle
+          if (c.type === 'orbit_ring') {
+            const innerFeat = circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM * 0.5, 48);
+            L.geoJSON(innerFeat, {
+              style: { color: meta.color, weight: 1.2, dashArray: '3, 5', fill: false, interactive: false }
+            }).addTo(mapGroups.planningCircles);
+          }
+
+          // Permanent compact radius label at north edge
+          const northPt = destinationPoint(c.lat, c.lng, c.radiusM, 0);
+          L.tooltip({ permanent: true, direction: 'top', className: 'circle-label-tooltip' })
+            .setLatLng(northPt)
+            .setContent(`${escapeXml(c.name)} (R${Math.round(c.radiusM)}m)`)
+            .addTo(mapGroups.planningCircles);
+        });
+      }
+
+      // ==========================================
+      // 8.4 Highest Obstacle Height Markers & Priority Estimation (高 / 中 / 低)
+      // ==========================================
+      const OBSTACLE_PRIORITY_META = {
+        high:   { label: '高優先', short: '高', badgeClass: 'bg-red-100 text-red-700 border-red-200', markerClass: 'obstacle-high', rank: 3 },
+        medium: { label: '中優先', short: '中', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200', markerClass: 'obstacle-medium', rank: 2 },
+        low:    { label: '低優先', short: '低', badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200', markerClass: 'obstacle-low', rank: 1 }
+      };
+
+      function getProjectMinFlightAltitudeM(proj) {
+        if (!proj || !Array.isArray(proj.modes) || proj.modes.length === 0) return 40;
+        const alts = [];
+        proj.modes.forEach(m => {
+          const str = `${m.name || ''} ${m.tag || ''} ${m.short || ''}`;
+          const matches = str.match(/(\d+(?:\.\d+)?)\s*m\b/gi);
+          if (matches) {
+            matches.forEach(tok => {
+              const v = parseFloat(tok);
+              if (v >= 10 && v <= 400) alts.push(v);
+            });
+          }
+        });
+        return alts.length > 0 ? Math.min(...alts) : 40;
+      }
+
+      function estimateObstaclePriority(heightM, proj) {
+        const h = Math.max(0, Number(heightM) || 0);
+        const minAlt = getProjectMinFlightAltitudeM(proj);
+        const highTh = Math.min(minAlt, 60);
+        const medTh = Math.min(Math.round(highTh * 0.6), 25);
+        const safeRthM = Math.ceil(h + 20);
+
+        if (h >= highTh) {
+          return {
+            level: 'high',
+            label: '高優先（高風險）',
+            safeRthM,
+            reason: `障礙物高度 ${h}m 已達或超過本案最低作業航高（${minAlt}m）或 60m 警戒線，建議 RTH ≥ ${safeRthM}m！`
+          };
+        }
+        if (h >= medTh) {
+          return {
+            level: 'medium',
+            label: '中優先（中風險）',
+            safeRthM,
+            reason: `障礙物高度 ${h}m 接近本案作業航高（${minAlt}m），規劃航線與返航路徑需預留安全餘裕（建議 RTH ≥ ${safeRthM}m）。`
+          };
+        }
+        return {
+          level: 'low',
+          label: '低優先（低風險）',
+          safeRthM,
+          reason: `障礙物高度 ${h}m 低於本案最低作業航高（${minAlt}m），起降時保持目視注意即可。`
+        };
+      }
+
+      function resolveObstaclePriority(obs, proj) {
+        const autoEst = estimateObstaclePriority(obs.heightM, proj);
+        const isManual = obs.priorityMode && obs.priorityMode !== 'auto' && OBSTACLE_PRIORITY_META[obs.priorityMode];
+        const level = isManual ? obs.priorityMode : autoEst.level;
+        const meta = OBSTACLE_PRIORITY_META[level] || OBSTACLE_PRIORITY_META.medium;
+        return {
+          level,
+          isManual: Boolean(isManual),
+          meta,
+          safeRthM: autoEst.safeRthM,
+          reason: autoEst.reason
+        };
+      }
+
+      function startObstaclePlaceMode() {
+        if (drawMode) stopDrawMode();
+        stopSafetyTools();
+        map.closePopup();
+        obstaclePlaceMode = true;
+        if (isMobileViewport()) setMobileTab('map');
+
+        const banner = document.getElementById('safetyToolBanner');
+        const txt = document.getElementById('safetyBannerText');
+        if (banner) banner.classList.remove('hidden');
+        if (txt) txt.textContent = '最高障礙物標記模式：請點擊地圖上障礙物（高壓電塔、大樓頂樓、天線等）的位置。';
+        map.getContainer().style.cursor = 'crosshair';
+        setTimeout(() => map.invalidateSize(), 60);
+      }
+
+      function updateObstacleModalPreview() {
+        const proj = getActiveProject();
+        const h = parseFloat(document.getElementById('inpObstacleHeight').value);
+        const mode = document.getElementById('selObstaclePriority').value || 'auto';
+        const previewEl = document.getElementById('lblObstacleAutoPreview');
+        if (!previewEl) return;
+        if (!h || h <= 0) {
+          previewEl.textContent = '輸入高度（公尺）後將自動比對本案最低作業航高，預估風險優先度與建議安全返航高度（RTH）。';
+          previewEl.className = 'rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900';
+          return;
+        }
+        const est = estimateObstaclePriority(h, proj);
+        const effectiveLevel = mode === 'auto' ? est.level : mode;
+        const meta = OBSTACLE_PRIORITY_META[effectiveLevel] || OBSTACLE_PRIORITY_META.medium;
+        previewEl.innerHTML = `<b>${mode === 'auto' ? '系統預估' : '手動指定'}：${meta.label}</b>｜建議最低返航高度 RTH <b>≥ ${est.safeRthM} m</b><br/><span class="opacity-90">${escapeXml(est.reason)}</span>`;
+        previewEl.className = effectiveLevel === 'high'
+          ? 'rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-[11px] text-red-900'
+          : (effectiveLevel === 'medium'
+              ? 'rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900'
+              : 'rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900');
+      }
+
+      function openObstacleModal(existingObs, lat, lng) {
+        const isEdit = Boolean(existingObs);
+        const useLat = isEdit ? existingObs.lat : Number(lat);
+        const useLng = isEdit ? existingObs.lng : Number(lng);
+        document.getElementById('obstacleModalTitle').innerHTML = `<i data-lucide="alert-octagon" class="w-5 h-5 text-amber-600"></i><span>${isEdit ? '編輯障礙物高度標記' : '標記最高障礙物高度'}</span>`;
+        document.getElementById('inpObstacleId').value = isEdit ? existingObs.id : '';
+        document.getElementById('inpObstacleLat').value = String(useLat);
+        document.getElementById('inpObstacleLng').value = String(useLng);
+        document.getElementById('lblObstacleModalCoords').textContent = formatDecimalCoord(useLat, useLng);
+        document.getElementById('inpObstacleName').value = isEdit ? existingObs.name : '';
+        document.getElementById('inpObstacleHeight').value = isEdit ? String(existingObs.heightM) : '';
+        document.getElementById('selObstaclePriority').value = isEdit ? (existingObs.priorityMode || 'auto') : 'auto';
+        document.getElementById('inpObstacleNote').value = isEdit ? (existingObs.note || '') : '';
+        updateObstacleModalPreview();
+        openModal('modalObstacleForm');
+      }
+
+      function renderObstaclesOnMap() {
+        const proj = getActiveProject();
+        mapGroups.obstacles.clearLayers();
+        if (!proj) return;
+        const chk = document.getElementById('chkShowObstacles');
+        if (chk) chk.checked = proj.showObstacles !== false;
+        if (proj.showObstacles === false) return;
+
+        (proj.obstacles || []).forEach(obs => {
+          const res = resolveObstaclePriority(obs, proj);
+          const marker = L.marker([obs.lat, obs.lng], {
+            icon: L.divIcon({
+              className: 'obstacle-marker-icon',
+              html: `<div class="obstacle-badge ${res.meta.markerClass}" title="${escapeXml(obs.name)} (${obs.heightM}m・${res.meta.label})">▲ ${res.meta.short} ${Math.round(obs.heightM)}m</div>`,
+              iconSize: [0, 0],
+              iconAnchor: [0, 0]
+            }),
+            zIndexOffset: 980 + res.meta.rank * 10
+          });
+          marker.on('click', function (ev) {
+            if (drawMode || circleTool.active || obstaclePlaceMode) return;
+            if (ev && ev.originalEvent && L.DomEvent && L.DomEvent.stopPropagation) {
+              L.DomEvent.stopPropagation(ev.originalEvent);
+            }
+            lastPolygonPopupAt = Date.now();
+            updateClickedCoordState(obs.lat, obs.lng, false);
+            const html = `
+              <div class="text-xs space-y-1.5 min-w-[215px]">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${res.meta.badgeClass}">${res.meta.label}${res.isManual ? '（手動）' : '（預估）'}</span>
+                  <span class="font-mono font-extrabold text-sm text-slate-950">${obs.heightM} m</span>
+                </div>
+                <div class="font-bold text-slate-950">${escapeXml(obs.name)}</div>
+                <div class="text-[11px] text-slate-800">建議安全返航高度 (RTH)：<b class="text-red-700">≥ ${res.safeRthM} m</b></div>
+                ${obs.note ? `<div class="text-[11px] text-slate-600">${escapeXml(obs.note)}</div>` : ''}
+                <div class="pt-1 flex items-center gap-1">
+                  <button type="button" data-obs-edit="${escapeXml(obs.id)}" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold" style="text-shadow:none">編輯</button>
+                  <button type="button" data-obs-del="${escapeXml(obs.id)}" class="px-2 py-1 rounded bg-white/85 hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold">刪除</button>
+                </div>
+                ${buildPopupCoordFooterHtml(obs.lat, obs.lng)}
+              </div>
+            `;
+            openCoordLinkedPopup([obs.lat, obs.lng], html, { maxWidth: 290, offset: [0, -24] });
+          });
+          marker.addTo(mapGroups.obstacles);
+        });
+      }
+
+      function renderSafetyTab() {
+        const proj = getActiveProject();
+        if (!proj) return;
+
+        // 1. CAA Airspace Status & Compliance Check
+        const statusEl = document.getElementById('lblAirspaceStatus');
+        const compBox = document.getElementById('airspaceComplianceBox');
+        if (airspaceCache.features.length > 0) {
+          const redCnt = airspaceCache.features.filter(x => x.level === 'red').length;
+          const yelCnt = airspaceCache.features.filter(x => x.level === 'yellow').length;
+          if (statusEl) {
+            statusEl.innerHTML = `已載入 <b>${escapeXml(airspaceCache.source)}</b>（${escapeXml(airspaceCache.loadedAt || '')}）：<span class="text-red-700 font-bold">紅區 ${redCnt} 處</span>、<span class="text-amber-800 font-bold">黃區 ${yelCnt} 處</span>。`;
+          }
+          const comp = evaluateAirspaceCompliance(proj);
+          if (compBox) {
+            compBox.classList.remove('hidden');
+            if (comp.noProjectArea) {
+              compBox.className = 'rounded-lg p-2.5 text-xs font-medium bg-slate-100 border border-slate-200 text-slate-700';
+              compBox.textContent = '本案尚未設定總區域或分區邊界，建立範圍後系統將自動比對紅／黃區重疊狀態。';
+            } else if (comp.redHits.length > 0) {
+              compBox.className = 'rounded-lg p-2.5 text-xs font-bold bg-red-100 border border-red-300 text-red-900';
+              compBox.textContent = `⚠ 法規警示：本案範圍與 ${comp.redHits.length} 處「民航紅區（禁飛）」${comp.yellowHits.length > 0 ? `及 ${comp.yellowHits.length} 處「黃區」` : ''}重疊！起飛前請務必確認專案核准或排除為不用飛區。`;
+            } else if (comp.yellowHits.length > 0) {
+              compBox.className = 'rounded-lg p-2.5 text-xs font-bold bg-amber-100 border border-amber-300 text-amber-950';
+              compBox.textContent = `⚡ 限高提醒：本案範圍與 ${comp.yellowHits.length} 處「民航黃區（限高 60m）」重疊，超過 60m 之拍攝航線（如 70m 模式）請確認法規申請。`;
+            } else {
+              compBox.className = 'rounded-lg p-2.5 text-xs font-semibold bg-emerald-100 border border-emerald-300 text-emerald-900';
+              compBox.textContent = '✓ 本案範圍目前未與已載入之紅／黃區重疊（實際起飛前仍請至「空拍前查一下」與民航局官網複查最新公告）。';
+            }
+          }
+        } else {
+          if (statusEl && !airspaceCache.loading) {
+            statusEl.textContent = '尚未載入空域圖資。點擊「載入目前視野空域」可即時比對民航局紅／黃區，或點「空拍前查一下 (Kenji)」核對要塞堡壘法規。';
+          }
+          if (compBox) compBox.classList.add('hidden');
+        }
+
+        // 2. Planning Circles List
+        const circles = proj.planningCircles || [];
+        document.getElementById('planningCircleCount').textContent = String(circles.length);
+        const circleWrap = document.getElementById('planningCircleListContainer');
+        if (circles.length === 0) {
+          circleWrap.innerHTML = '<div class="text-center py-4 text-xs text-slate-400 border border-dashed border-indigo-200 rounded-xl bg-white/60">尚未建立圓形規劃。點上方「安全距離圈 / 圓形紅區 / 大樓環繞圈」即可在地圖上手拉半徑。</div>';
+        } else {
+          circleWrap.innerHTML = circles.map(c => {
+            const meta = CIRCLE_TYPE_META[c.type] || CIRCLE_TYPE_META.safety_buffer;
+            const circM = Math.round(2 * Math.PI * c.radiusM);
+            return `<div class="rounded-xl border border-slate-200 bg-white p-2.5 flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${meta.badgeClass}">${escapeXml(meta.short)}</span>
+                  <span class="text-xs font-bold text-slate-900 truncate">${escapeXml(c.name)}</span>
+                </div>
+                <div class="text-[11px] font-mono text-indigo-800 font-semibold">半徑 ${Math.round(c.radiusM)}m｜周長 ${circM}m</div>
+                ${c.note ? `<div class="text-[11px] text-slate-500 truncate">${escapeXml(c.note)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" data-circle-zoom="${escapeXml(c.id)}" title="定位" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-circle-edit="${escapeXml(c.id)}" title="拖曳調整半徑" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600"><i data-lucide="move" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-circle-to-nfz="${escapeXml(c.id)}" title="轉為本案不用飛區" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600"><i data-lucide="shield-alert" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-circle-del="${escapeXml(c.id)}" title="刪除" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+
+        // 3. Obstacles Summary & Filtered List
+        const obstacles = proj.obstacles || [];
+        const enriched = obstacles.map(o => ({ obs: o, res: resolveObstaclePriority(o, proj) }));
+        const highCnt = enriched.filter(x => x.res.level === 'high').length;
+        const medCnt = enriched.filter(x => x.res.level === 'medium').length;
+        const lowCnt = enriched.filter(x => x.res.level === 'low').length;
+
+        const cntEl = document.getElementById('lblObstaclePriorityCounts');
+        if (cntEl) {
+          cntEl.innerHTML = `
+            <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700">高 ${highCnt}</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">中 ${medCnt}</span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">低 ${lowCnt}</span>
+          `;
+        }
+        const highestEl = document.getElementById('lblHighestObstacleInfo');
+        if (highestEl) {
+          if (enriched.length === 0) {
+            highestEl.textContent = '尚無障礙物標記';
+          } else {
+            const top = enriched.slice().sort((a, b) => b.obs.heightM - a.obs.heightM)[0];
+            highestEl.innerHTML = `<span class="text-red-700">${top.obs.heightM} m</span>（${escapeXml(top.obs.name)}）｜建議 RTH <span class="text-sky-700">≥ ${top.res.safeRthM} m</span>`;
+          }
+        }
+
+        // Filter bar highlight
+        document.querySelectorAll('[data-obs-filter]').forEach(btn => {
+          const f = btn.getAttribute('data-obs-filter');
+          const act = f === activeObstacleFilter;
+          btn.className = act
+            ? 'px-2 py-1 rounded bg-slate-900 text-white font-bold'
+            : 'px-2 py-1 rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold';
+        });
+
+        const obsWrap = document.getElementById('obstacleListContainer');
+        const filtered = enriched
+          .filter(x => activeObstacleFilter === 'all' || x.res.level === activeObstacleFilter)
+          .sort((a, b) => (b.res.meta.rank - a.res.meta.rank) || (b.obs.heightM - a.obs.heightM));
+
+        if (filtered.length === 0) {
+          obsWrap.innerHTML = `<div class="text-center py-4 text-xs text-slate-400 border border-dashed border-amber-200 rounded-xl bg-white/60">${obstacles.length === 0 ? '尚未標記任何障礙物。點上方「地圖點選標記障礙物」記錄電塔、大樓高度與風險優先度。' : '此優先度分類下無障礙物標記。'}</div>`;
+        } else {
+          obsWrap.innerHTML = filtered.map(({ obs, res }) => `
+            <div class="rounded-xl border border-slate-200 bg-white p-2.5 flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${res.meta.badgeClass}">${res.meta.label}</span>
+                  <span class="font-mono font-extrabold text-xs text-slate-950">${obs.heightM} m</span>
+                  <span class="text-xs font-bold text-slate-800 truncate">${escapeXml(obs.name)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 font-mono">${formatDecimalCoord(obs.lat, obs.lng)} ｜ 建議 RTH ≥ ${res.safeRthM}m</div>
+                ${obs.note ? `<div class="text-[11px] text-slate-600 truncate">${escapeXml(obs.note)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" data-obs-zoom="${escapeXml(obs.id)}" title="定位" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-obs-edit="${escapeXml(obs.id)}" title="編輯" class="p-1.5 rounded-lg hover:bg-amber-50 text-amber-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-obs-del="${escapeXml(obs.id)}" title="刪除" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          `).join('');
+        }
       }
 
       // ==========================================
@@ -3539,6 +4914,16 @@
           updateDrawPreview();
           return;
         }
+        if (circleTool.active) {
+          if (Date.now() - circleLastHandleAt < 240) return;
+          handleCircleMapClick(e.latlng.lat, e.latlng.lng);
+          return;
+        }
+        if (obstaclePlaceMode) {
+          stopSafetyTools();
+          openObstacleModal(null, e.latlng.lat, e.latlng.lng);
+          return;
+        }
         // If a polygon layer already handled this click and opened its popup (with coord footer), avoid overwriting it
         if (Date.now() - lastPolygonPopupAt < 140) return;
         updateClickedCoordState(e.latlng.lat, e.latlng.lng, true);
@@ -3556,6 +4941,266 @@
       document.getElementById('btnBarClearCoord').addEventListener('click', function () {
         clearClickedCoordPin();
         map.closePopup();
+      });
+      document.getElementById('btnBarKenjiCheck').addEventListener('click', function () {
+        if (lastClickedCoord) openKenjiAirspaceCheck(lastClickedCoord.lat, lastClickedCoord.lng);
+        else openKenjiAirspaceCheck();
+      });
+      document.getElementById('btnBarAddObstacle').addEventListener('click', function () {
+        if (!lastClickedCoord) return;
+        openObstacleModal(null, lastClickedCoord.lat, lastClickedCoord.lng);
+      });
+
+      // Airspace Red/Yellow toggles & fetch/import controls
+      function toggleAirspaceLevel(level, checked) {
+        const proj = getActiveProject();
+        if (!proj) return;
+        if (level === 'red') proj.showAirspaceRed = checked;
+        else proj.showAirspaceYellow = checked;
+        if (checked && airspaceCache.features.length === 0) {
+          fetchCaaAirspaceForCurrentView();
+        } else {
+          renderAirspaceLayersOnMap();
+          renderSafetyTab();
+        }
+        saveWorkspace();
+      }
+      document.getElementById('chkShowAirspaceRed').addEventListener('change', function () { toggleAirspaceLevel('red', this.checked); });
+      document.getElementById('chkShowAirspaceYellow').addEventListener('change', function () { toggleAirspaceLevel('yellow', this.checked); });
+      document.getElementById('chkPanelAirspaceRed').addEventListener('change', function () { toggleAirspaceLevel('red', this.checked); });
+      document.getElementById('chkPanelAirspaceYellow').addEventListener('change', function () { toggleAirspaceLevel('yellow', this.checked); });
+      document.getElementById('btnQuickLoadAirspace').addEventListener('click', fetchCaaAirspaceForCurrentView);
+      document.getElementById('btnFetchCaaAirspace').addEventListener('click', fetchCaaAirspaceForCurrentView);
+      document.getElementById('btnOpenKenjiAirspace').addEventListener('click', () => openKenjiAirspaceCheck());
+      document.getElementById('inpImportAirspaceFile').addEventListener('change', async function () {
+        if (this.files && this.files[0]) { await importAirspaceFile(this.files[0]); this.value = ''; }
+      });
+      document.getElementById('btnClearAirspace').addEventListener('click', function () {
+        const proj = getActiveProject();
+        airspaceCache.features = [];
+        airspaceCache.loadedAt = null;
+        airspaceCache.source = '';
+        if (proj) { proj.showAirspaceRed = false; proj.showAirspaceYellow = false; }
+        renderAirspaceLayersOnMap();
+        renderSafetyTab();
+        showToast('已清除地圖上的民航空域圖層', 'info');
+      });
+
+      // Quick Circle / Radius Drawing Controls
+      document.getElementById('btnDrawCircleSafety').addEventListener('click', () => startCircleDrawMode('safety_buffer', null));
+      document.getElementById('btnDrawCircleRed').addEventListener('click', () => startCircleDrawMode('red_zone', null));
+      document.getElementById('btnDrawCircleOrbit').addEventListener('click', () => startCircleDrawMode('orbit_ring', null));
+      document.getElementById('chkShowPlanningCircles').addEventListener('change', function () {
+        const proj = getActiveProject();
+        if (!proj) return;
+        proj.showPlanningCircles = this.checked;
+        renderPlanningCirclesOnMap();
+        saveWorkspace();
+      });
+      document.getElementById('inpLiveCircleRadius').addEventListener('input', function () {
+        const v = Math.max(5, Math.min(20000, Number(this.value) || 50));
+        circleTool.radiusM = v;
+        renderCircleEditorPreview();
+      });
+      document.querySelectorAll('[data-circle-preset-r]').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const r = Number(this.getAttribute('data-circle-preset-r')) || 100;
+          circleTool.radiusM = r;
+          const inpR = document.getElementById('inpLiveCircleRadius');
+          if (inpR) inpR.value = String(r);
+          renderCircleEditorPreview();
+        });
+      });
+      document.getElementById('btnFinishCircleDraw').addEventListener('click', openCircleSaveModal);
+      document.getElementById('btnCancelSafetyTool').addEventListener('click', stopSafetyTools);
+
+      document.getElementById('selCircleType').addEventListener('change', function () {
+        const isRed = this.value === 'red_zone' && !document.getElementById('inpCircleId').value;
+        document.getElementById('wrapCircleAlsoNfz').classList.toggle('hidden', !isRed);
+        const r = Number(document.getElementById('inpCircleRadiusModal').value) || circleTool.radiusM;
+        document.getElementById('lblCircleModalMetrics').textContent = formatCircleMetrics(r, this.value);
+      });
+      document.getElementById('inpCircleRadiusModal').addEventListener('input', function () {
+        const r = Number(this.value) || 50;
+        const t = document.getElementById('selCircleType').value || circleTool.type;
+        document.getElementById('lblCircleModalMetrics').textContent = formatCircleMetrics(r, t);
+      });
+      document.getElementById('btnConfirmCircleSave').addEventListener('click', function () {
+        const proj = getActiveProject();
+        if (!proj || !circleTool.center) return;
+        const id = document.getElementById('inpCircleId').value;
+        const name = (document.getElementById('inpCircleName').value || '').trim() || '圓形規劃區';
+        const type = document.getElementById('selCircleType').value || 'safety_buffer';
+        const radiusM = Math.max(5, Math.min(20000, Number(document.getElementById('inpCircleRadiusModal').value) || circleTool.radiusM || 100));
+        const note = (document.getElementById('inpCircleNote').value || '').trim();
+        const alsoNfz = type === 'red_zone' && !id && document.getElementById('chkCircleAlsoNfz').checked;
+
+        if (!Array.isArray(proj.planningCircles)) proj.planningCircles = [];
+        let savedObj = null;
+        if (id) {
+          savedObj = (proj.planningCircles || []).find(c => c.id === id);
+          if (savedObj) {
+            savedObj.name = name; savedObj.type = type; savedObj.radiusM = radiusM; savedObj.note = note;
+            savedObj.lat = circleTool.center[0]; savedObj.lng = circleTool.center[1];
+          }
+        } else {
+          savedObj = {
+            id: 'circ_' + Date.now().toString(36),
+            name, type, radiusM, note,
+            lat: circleTool.center[0], lng: circleTool.center[1]
+          };
+          proj.planningCircles.push(savedObj);
+        }
+        proj.showPlanningCircles = true;
+        if (alsoNfz && savedObj) {
+          proj.nfzList.push({
+            id: 'nfz_c_' + Date.now().toString(36),
+            name: `${savedObj.name} (R=${Math.round(savedObj.radiusM)}m)`,
+            note: savedObj.note || '由圓形紅區同步建立之不用飛排除區',
+            active: true,
+            feature: circleToGeoJsonPolygon(savedObj.lat, savedObj.lng, savedObj.radiusM, 64)
+          });
+        }
+        touchProject(proj);
+        stopSafetyTools();
+        closeModal('modalCircleSave');
+        refreshWorkspace();
+        showToast(`已儲存「${name}」（半徑 ${Math.round(radiusM)}m）${alsoNfz ? '並同步加入不用飛區' : ''}`, 'success');
+      });
+
+      // Highest Obstacle Height Marker Controls
+      document.getElementById('btnStartAddObstacle').addEventListener('click', startObstaclePlaceMode);
+      document.getElementById('chkShowObstacles').addEventListener('change', function () {
+        const proj = getActiveProject();
+        if (!proj) return;
+        proj.showObstacles = this.checked;
+        renderObstaclesOnMap();
+        saveWorkspace();
+      });
+      document.getElementById('obstaclePriorityFilterBar').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-obs-filter]');
+        if (!btn) return;
+        activeObstacleFilter = btn.getAttribute('data-obs-filter') || 'all';
+        renderSafetyTab();
+      });
+      document.getElementById('obstacleQuickNames').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-obs-quick]');
+        if (!btn) return;
+        document.getElementById('inpObstacleName').value = btn.getAttribute('data-obs-quick');
+      });
+      document.getElementById('inpObstacleHeight').addEventListener('input', updateObstacleModalPreview);
+      document.getElementById('selObstaclePriority').addEventListener('change', updateObstacleModalPreview);
+      document.getElementById('btnConfirmObstacleSave').addEventListener('click', function () {
+        const proj = getActiveProject();
+        if (!proj) return;
+        const id = document.getElementById('inpObstacleId').value;
+        const lat = parseFloat(document.getElementById('inpObstacleLat').value);
+        const lng = parseFloat(document.getElementById('inpObstacleLng').value);
+        const name = (document.getElementById('inpObstacleName').value || '').trim();
+        const heightM = parseFloat(document.getElementById('inpObstacleHeight').value);
+        const priorityMode = document.getElementById('selObstaclePriority').value || 'auto';
+        const note = (document.getElementById('inpObstacleNote').value || '').trim();
+
+        if (!name) { showToast('請輸入障礙物名稱', 'error'); return; }
+        if (!heightM || heightM <= 0) { showToast('請輸入有效的障礙物高度（公尺）', 'error'); return; }
+
+        if (!Array.isArray(proj.obstacles)) proj.obstacles = [];
+        if (id) {
+          if (o) { o.name = name; o.heightM = heightM; o.priorityMode = priorityMode; o.note = note; }
+        } else {
+          proj.obstacles.push({
+            id: 'obs_' + Date.now().toString(36),
+            name, heightM, priorityMode, note, lat, lng
+          });
+        }
+        proj.showObstacles = true;
+        touchProject(proj);
+        closeModal('modalObstacleForm');
+        refreshWorkspace();
+        const est = resolveObstaclePriority({ heightM, priorityMode }, proj);
+        showToast(`已標記障礙物「${name}」(${heightM}m・${est.meta.label}，建議 RTH ≥ ${est.safeRthM}m)`, 'success');
+      });
+
+      // Delegated actions for Airspace Popups, Planning Circles & Obstacles (both in list & map popups)
+      document.addEventListener('click', function (e) {
+        const proj = getActiveProject();
+        const btnOpenKenji = e.target.closest('[data-open-kenji]');
+        if (btnOpenKenji) { openKenjiAirspaceCheck(); return; }
+
+        const btnAirToNfz = e.target.closest('[data-airspace-to-nfz]');
+        if (btnAirToNfz && proj) {
+          const idx = Number(btnAirToNfz.getAttribute('data-airspace-to-nfz'));
+          const item = airspaceCache.features[idx];
+          if (item && item.feature) {
+            proj.nfzList.push({
+              id: 'nfz_caa_' + Date.now().toString(36),
+              name: `[${item.level === 'red' ? '民航紅區' : '民航黃區'}] ${item.name}`,
+              note: item.heightLimit + (item.agency ? `｜${item.agency}` : ''),
+              active: true,
+              feature: item.feature
+            });
+            map.closePopup();
+            touchProject(proj);
+            refreshWorkspace();
+            showToast(`已將「${item.name}」加入本案不用飛排除區`, 'success');
+          }
+          return;
+        }
+
+        const btnCircleZoom = e.target.closest('[data-circle-zoom]');
+        if (btnCircleZoom && proj) {
+          const c = proj.planningCircles.find(x => x.id === btnCircleZoom.getAttribute('data-circle-zoom'));
+          if (c) zoomToFeature(circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM, 32), true);
+          return;
+        }
+        const btnCircleEdit = e.target.closest('[data-circle-edit]');
+        if (btnCircleEdit && proj) {
+          const c = proj.planningCircles.find(x => x.id === btnCircleEdit.getAttribute('data-circle-edit'));
+          if (c) startCircleDrawMode(c.type, c);
+          return;
+        }
+        const btnCircleNfz = e.target.closest('[data-circle-to-nfz]');
+        if (btnCircleNfz && proj) {
+          const c = proj.planningCircles.find(x => x.id === btnCircleNfz.getAttribute('data-circle-to-nfz'));
+          if (c) { map.closePopup(); convertCircleToNfz(c); }
+          return;
+        }
+        const btnCircleDel = e.target.closest('[data-circle-del]');
+        if (btnCircleDel && proj) {
+          const cId = btnCircleDel.getAttribute('data-circle-del');
+          proj.planningCircles = proj.planningCircles.filter(x => x.id !== cId);
+          map.closePopup();
+          touchProject(proj);
+          refreshWorkspace();
+          showToast('已刪除圓形規劃範圍', 'info');
+          return;
+        }
+
+        const btnObsZoom = e.target.closest('[data-obs-zoom]');
+        if (btnObsZoom && proj) {
+          const o = proj.obstacles.find(x => x.id === btnObsZoom.getAttribute('data-obs-zoom'));
+          if (o) {
+            if (isMobileViewport()) setMobileTab('map');
+            setTimeout(() => { map.invalidateSize(); map.setView([o.lat, o.lng], Math.max(map.getZoom(), 16)); }, isMobileViewport() ? 80 : 0);
+          }
+          return;
+        }
+        const btnObsEdit = e.target.closest('[data-obs-edit]');
+        if (btnObsEdit && proj) {
+          const o = proj.obstacles.find(x => x.id === btnObsEdit.getAttribute('data-obs-edit'));
+          if (o) { map.closePopup(); openObstacleModal(o); }
+          return;
+        }
+        const btnObsDel = e.target.closest('[data-obs-del]');
+        if (btnObsDel && proj) {
+          const oId = btnObsDel.getAttribute('data-obs-del');
+          proj.obstacles = proj.obstacles.filter(x => x.id !== oId);
+          map.closePopup();
+          touchProject(proj);
+          refreshWorkspace();
+          showToast('已刪除障礙物高度標記', 'info');
+          return;
+        }
       });
       document.addEventListener('click', function (e) {
         const btnCopyDec = e.target.closest('[data-copy-coord]');
@@ -3834,7 +5479,7 @@
 
       function setDesktopTab(tabName) {
         activeDesktopTab = tabName;
-        if (tabName === 'zones' || tabName === 'nfz') {
+        if (tabName === 'zones' || tabName === 'nfz' || tabName === 'safety') {
           activeMobileTab = 'areas';
           activeMobileAreaSub = tabName;
         } else {
@@ -4506,6 +6151,7 @@
         renderFlightsTab();
         renderZonesTab();
         renderNfzTab();
+        renderSafetyTab();
         renderModesTab();
         if (window.lucide) lucide.createIcons();
       }
@@ -6187,6 +7833,17 @@
               </label>`;
             }).join('');
         document.getElementById('chkKmzIncludeGaps').checked = false;
+        const circCnt = (proj.planningCircles || []).length;
+        const chkCirc = document.getElementById('chkKmzCircles');
+        chkCirc.disabled = circCnt === 0;
+        chkCirc.checked = circCnt > 0;
+        document.getElementById('lblKmzCirclesInfo').textContent = circCnt > 0 ? `共 ${circCnt} 個` : '無圓形規劃';
+
+        const obsCnt = (proj.obstacles || []).length;
+        const chkObs = document.getElementById('chkKmzObstacles');
+        chkObs.disabled = obsCnt === 0;
+        chkObs.checked = obsCnt > 0;
+        document.getElementById('lblKmzObstaclesInfo').textContent = obsCnt > 0 ? `共 ${obsCnt} 處` : '無障礙物標記';
         openModal('modalExportKmz');
       }
 
@@ -6205,6 +7862,8 @@
         document.querySelectorAll('input[name="kmzZoneChk"]').forEach(el => { el.checked = true; });
         if (!document.getElementById('chkKmzNfz').disabled) document.getElementById('chkKmzNfz').checked = true;
         document.querySelectorAll('input[name="kmzLayerChk"]').forEach(el => { el.checked = true; });
+        if (!document.getElementById('chkKmzCircles').disabled) document.getElementById('chkKmzCircles').checked = true;
+        if (!document.getElementById('chkKmzObstacles').disabled) document.getElementById('chkKmzObstacles').checked = true;
       });
       document.getElementById('btnKmzSelectBoundsOnly').addEventListener('click', function () {
         if (!document.getElementById('chkKmzMaster').disabled) document.getElementById('chkKmzMaster').checked = true;
@@ -6213,6 +7872,8 @@
         if (!document.getElementById('chkKmzNfz').disabled) document.getElementById('chkKmzNfz').checked = true;
         document.querySelectorAll('input[name="kmzLayerChk"]').forEach(el => { el.checked = false; });
         document.getElementById('chkKmzIncludeGaps').checked = false;
+        document.getElementById('chkKmzCircles').checked = false;
+        document.getElementById('chkKmzObstacles').checked = false;
       });
       document.getElementById('btnKmzClearAll').addEventListener('click', function () {
         document.getElementById('chkKmzMaster').checked = false;
@@ -6221,6 +7882,8 @@
         document.getElementById('chkKmzNfz').checked = false;
         document.querySelectorAll('input[name="kmzLayerChk"]').forEach(el => { el.checked = false; });
         document.getElementById('chkKmzIncludeGaps').checked = false;
+        document.getElementById('chkKmzCircles').checked = false;
+        document.getElementById('chkKmzObstacles').checked = false;
       });
       document.getElementById('kmzQuickPickBar').addEventListener('click', function (e) {
         const proj = getActiveProject();
@@ -6241,9 +7904,11 @@
           zoneIds: Array.from(document.querySelectorAll('input[name="kmzZoneChk"]:checked')).map(el => el.value),
           includeNfz: document.getElementById('chkKmzNfz').checked,
           layerIds: Array.from(document.querySelectorAll('input[name="kmzLayerChk"]:checked')).map(el => el.value),
-          includeGaps: document.getElementById('chkKmzIncludeGaps').checked
+          includeGaps: document.getElementById('chkKmzIncludeGaps').checked,
+          includeCircles: document.getElementById('chkKmzCircles').checked,
+          includeObstacles: document.getElementById('chkKmzObstacles').checked
         };
-        if (!opts.includeMaster && opts.zoneIds.length === 0 && !opts.includeNfz && opts.layerIds.length === 0) {
+        if (!opts.includeMaster && opts.zoneIds.length === 0 && !opts.includeNfz && opts.layerIds.length === 0 && !opts.includeCircles && !opts.includeObstacles) {
           showToast('請至少勾選 1 個要匯出的項目', 'error');
           return;
         }
@@ -7421,16 +9086,18 @@
           const coordAct = clone.querySelector('#mapCoordActiveWrap');
           if (coordHint) coordHint.classList.remove('hidden');
           if (coordAct) coordAct.classList.add('hidden');
-          ['#mapLayerFilterBar', '#matrixTableHead', '#matrixTableBody', '#matrixTableFoot', '#zoneSummaryGrid', '#flightListContainer', '#zoneSetupList', '#nfzListContainer', '#modeListContainer', '#dashProjectGrid', '#auditTableHead', '#auditTableBody', '#toastContainer'].forEach(sel => {
+          ['#mapLayerFilterBar', '#matrixTableHead', '#matrixTableBody', '#matrixTableFoot', '#zoneSummaryGrid', '#flightListContainer', '#zoneSetupList', '#nfzListContainer', '#planningCircleListContainer', '#obstacleListContainer', '#modeListContainer', '#dashProjectGrid', '#auditTableHead', '#auditTableBody', '#toastContainer'].forEach(sel => {
             const el = clone.querySelector(sel);
             if (el) el.innerHTML = '';
           });
-          ['#modalBackup', '#modalGap', '#modalDrawSave', '#modalEditNfz', '#modalEditZone', '#modalConfirmAction', '#modalCloudConflict', '#modalEditFlight', '#modalExportKmz', '#modalProjectForm', '#modalModeForm', '#modalDeleteMode', '#modalMobileExport', '#modalSaveTemplate', '#modalAudit', '#modalPartialModeGuard'].forEach(sel => {
+          ['#modalBackup', '#modalGap', '#modalDrawSave', '#modalEditNfz', '#modalEditZone', '#modalConfirmAction', '#modalCloudConflict', '#modalEditFlight', '#modalExportKmz', '#modalProjectForm', '#modalModeForm', '#modalDeleteMode', '#modalMobileExport', '#modalSaveTemplate', '#modalAudit', '#modalPartialModeGuard', '#modalCircleSave', '#modalObstacleForm'].forEach(sel => {
             const m = clone.querySelector(sel);
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
           });
           const drawBanner = clone.querySelector('#drawBanner');
           if (drawBanner) drawBanner.classList.add('hidden');
+          const safetyBanner = clone.querySelector('#safetyToolBanner');
+          if (safetyBanner) safetyBanner.classList.add('hidden');
 
           const safeUrl = url.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
           const scripts = clone.querySelectorAll('script');
