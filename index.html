@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="測繪進度管制" />
-  <title>無人機測繪進度管制系統 v5.3 — © 2026 宮驍衛</title>
+  <title>無人機測繪進度管制系統 v5.4 — © 2026 宮驍衛</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3' opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3Cline x1='32' y1='6' x2='32' y2='16' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='58' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='6' y1='32' x2='16' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='48' y1='32' x2='58' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -344,7 +344,7 @@
         <div id="hdrDashboardTitle" class="min-w-0 hidden">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate flex items-center gap-1.5">
             <span>無人機測繪進度管制系統</span>
-            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.3</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.4</span>
           </h1>
           <p class="hidden sm:block text-[11px] text-slate-400 truncate">多案件管理・空域安全規劃 ｜ Copyright © 2026 宮驍衛 版權所有</p>
         </div>
@@ -354,7 +354,7 @@
           <div class="hidden xl:flex flex-col leading-tight border-l border-slate-700 pl-2.5 shrink-0">
             <span class="text-xs font-bold text-white flex items-center gap-1">
               <span>無人機測繪進度管制系統</span>
-              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.3</span>
+              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.4</span>
             </span>
             <span class="text-[10px] text-slate-400">Copyright © 2026 宮驍衛</span>
           </div>
@@ -369,8 +369,13 @@
 
       <!-- Right: Action Buttons -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Workspace-only Export Buttons -->
+        <!-- Workspace-only Export & Undo Buttons -->
         <div id="hdrWorkspaceActions" class="flex items-center gap-1.5">
+          <button id="btnUndoAction" type="button" disabled title="目前無可回復的操作" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-amber-300 font-semibold text-xs transition">
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">復原</span>
+            <span id="lblUndoCount" class="hidden px-1 rounded bg-amber-500/25 text-amber-200 text-[10px] font-mono font-bold"></span>
+          </button>
           <button id="btnOpenGapModal" type="button" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition shadow-sm">
             <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
             <span>待飛缺口 KML</span>
@@ -1195,9 +1200,15 @@
     </div>
   </nav>
 
-  <!-- Desktop Footer -->
-  <footer class="hidden lg:block bg-white border-t border-slate-200 py-2.5 px-4 text-center text-xs text-slate-500">
-    無人機測繪進度管制系統 v5.3（單機／雲端雙模式・Kenji空域圖資・圓形/多邊形規劃・障礙物高程）｜ Copyright © 2026 宮驍衛 版權所有
+  <!-- Responsive Footer (Visible on Desktop, Tablet & Mobile) -->
+  <footer class="block bg-white border-t border-slate-200 pt-2.5 pb-20 lg:pb-2.5 px-3 sm:px-4 text-center text-[11px] sm:text-xs text-slate-500">
+    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.4</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
+      <button id="btnFooterForceReload" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-[11px] transition" title="清除瀏覽器快取並強制更新至最新版（不會刪除案件資料）">
+        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+        <span>強制更新版本 (v5.4)</span>
+      </button>
+    </div>
   </footer>
 
   <!-- ========================================================= -->
@@ -1827,7 +1838,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v5.3)</span>
+            <span>更新版本 (v5.4)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -5928,6 +5939,7 @@
         currentView = 'workspace';
         saveWorkspace(true);
         refreshWorkspace(skipCloudPush !== false);
+        resetUndoBaseline(getActiveProject());
         syncResponsiveVisibility();
         if (fitMap !== false) {
           setTimeout(() => {
@@ -5942,10 +5954,102 @@
       });
 
       // ==========================================
+      // 10.5 Universal Project Undo History (Ctrl+Z / 回復上一動)
+      // ==========================================
+      const MAX_UNDO_STEPS = 25;
+      let undoStack = [];
+      let lastCommittedSnapshot = null;
+      let isRestoringUndo = false;
+
+      function snapshotProjectJson(proj) {
+        if (!proj) return null;
+        const copy = Object.assign({}, proj);
+        delete copy._summary;
+        return JSON.stringify(copy);
+      }
+
+      function updateUndoButtonUI() {
+        const btn = document.getElementById('btnUndoAction');
+        const cnt = document.getElementById('lblUndoCount');
+        if (!btn) return;
+        const n = undoStack.length;
+        btn.disabled = n === 0;
+        if (cnt) {
+          cnt.textContent = n > 0 ? String(n) : '';
+          cnt.classList.toggle('hidden', n === 0);
+        }
+        btn.title = n > 0 ? `回復上一動（可連續回復 ${n} 步，快捷鍵 Ctrl+Z）` : '目前無可回復的操作';
+      }
+
+      function resetUndoBaseline(proj) {
+        undoStack = [];
+        lastCommittedSnapshot = proj ? { projId: proj.id, json: snapshotProjectJson(proj) } : null;
+        updateUndoButtonUI();
+      }
+
+      function commitUndoSnapshotIfChanged(proj) {
+        if (!proj || isRestoringUndo) return;
+        const curJson = snapshotProjectJson(proj);
+        if (!lastCommittedSnapshot || lastCommittedSnapshot.projId !== proj.id) {
+          lastCommittedSnapshot = { projId: proj.id, json: curJson };
+          updateUndoButtonUI();
+          return;
+        }
+        if (curJson !== lastCommittedSnapshot.json) {
+          undoStack.push(lastCommittedSnapshot);
+          if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+          lastCommittedSnapshot = { projId: proj.id, json: curJson };
+          updateUndoButtonUI();
+        }
+      }
+
+      function performUndoAction() {
+        if (undoStack.length === 0) {
+          showToast('目前已無上一動可回復', 'info');
+          return;
+        }
+        const prev = undoStack.pop();
+        const idx = workspace.projects.findIndex(p => p.id === prev.projId);
+        if (idx < 0) {
+          updateUndoButtonUI();
+          return;
+        }
+        isRestoringUndo = true;
+        try {
+          const restored = normalizeProject(JSON.parse(prev.json));
+          workspace.projects[idx] = restored;
+          workspace.activeProjectId = restored.id;
+          lastCommittedSnapshot = { projId: restored.id, json: snapshotProjectJson(restored) };
+          refreshWorkspace();
+          showToast(`已回復上一動（剩餘 ${undoStack.length} 步可復原）`, 'success');
+        } catch (err) {
+          showToast('回復上一動失敗：' + err.message, 'error');
+        } finally {
+          isRestoringUndo = false;
+          updateUndoButtonUI();
+        }
+      }
+
+      document.getElementById('btnUndoAction').addEventListener('click', performUndoAction);
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && String(e.key || '').toLowerCase() === 'z') {
+          const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (currentView === 'workspace' && undoStack.length > 0) {
+            e.preventDefault();
+            performUndoAction();
+          }
+        }
+      });
+
+      // ==========================================
       // 11. Rendering: Header & Multi-Project Dashboard
       // ==========================================
       function touchProject(proj) {
-        if (proj) proj.updatedAt = new Date().toISOString();
+        if (proj) {
+          proj.updatedAt = new Date().toISOString();
+          commitUndoSnapshotIfChanged(proj);
+        }
       }
 
       function renderHeader() {
@@ -6955,10 +7059,19 @@
         const btn = e.target.closest('[data-del-template]');
         if (!btn) return;
         const id = btn.getAttribute('data-del-template');
-        workspace.modeTemplates = workspace.modeTemplates.filter(t => t.id !== id);
-        saveWorkspace();
-        renderModesTab();
-        showToast('已刪除個人範本', 'info');
+        const tmpl = workspace.modeTemplates.find(t => t.id === id);
+        openConfirmDialog({
+          tone: 'rose',
+          title: `確定要刪除個人範本「${tmpl ? tmpl.name : '此範本'}」嗎？`,
+          message: '刪除後該範本將從常用範本清單中移除（不會影響已套用之案件）。',
+          okText: '確定刪除範本',
+          onConfirm: () => {
+            workspace.modeTemplates = workspace.modeTemplates.filter(t => t.id !== id);
+            saveWorkspace();
+            renderModesTab();
+            showToast('已刪除個人範本', 'info');
+          }
+        });
       });
 
       document.getElementById('btnAppendPreset').addEventListener('click', function () {
@@ -7738,10 +7851,20 @@
           if (flt) { flt.active = !flt.active; touchProject(proj); refreshWorkspace(); }
         } else if (btnDel) {
           const id = btnDel.getAttribute('data-flight-del');
-          proj.flights = proj.flights.filter(f => f.id !== id);
-          touchProject(proj);
-          refreshWorkspace();
-          showToast('已刪除該筆飛行紀錄並重新計算進度', 'info');
+          const flt = proj.flights.find(f => f.id === id);
+          if (!flt) return;
+          openConfirmDialog({
+            tone: 'rose',
+            title: `確定要刪除飛行紀錄「${flt.date}｜${flt.pilot}」嗎？`,
+            message: '刪除後將即時重算本案完成進度（若誤刪可按上方「復原」回復上一動）。',
+            okText: '確定刪除紀錄',
+            onConfirm: () => {
+              proj.flights = proj.flights.filter(f => f.id !== id);
+              touchProject(proj);
+              refreshWorkspace();
+              showToast('已刪除該筆飛行紀錄並重新計算進度', 'info');
+            }
+          });
         }
       });
 
@@ -8056,10 +8179,20 @@
           }
         } else if (btnDel) {
           const id = btnDel.getAttribute('data-nfz-del');
-          proj.nfzList = proj.nfzList.filter(n => n.id !== id);
-          touchProject(proj);
-          refreshWorkspace();
-          showToast('已刪除不用飛區域並重算面積', 'info');
+          const item = proj.nfzList.find(n => n.id === id);
+          if (!item) return;
+          openConfirmDialog({
+            tone: 'rose',
+            title: `確定要刪除不用飛區域「${item.name}」嗎？`,
+            message: '刪除此排除區後，該區域面積將重新計入應飛分母（若誤刪可按上方「復原」回復上一動）。',
+            okText: '確定刪除不用飛區',
+            onConfirm: () => {
+              proj.nfzList = proj.nfzList.filter(n => n.id !== id);
+              touchProject(proj);
+              refreshWorkspace();
+              showToast(`已刪除不用飛區域「${item.name}」並重算面積`, 'info');
+            }
+          });
         }
       });
 
@@ -9355,14 +9488,22 @@
       document.getElementById('btnCloudPush').addEventListener('click', () => cloudPushNow(false, false));
 
       document.getElementById('btnClearGasUrl').addEventListener('click', function () {
-        cloudConfig.url = '';
-        cloudConfig.syncedVersion = null;
-        document.getElementById('inpGasUrl').value = '';
-        saveModeAndCloudConfig();
-        if (appMode === 'cloud') {
-          updateCloudStatusUI('idle', '已清除網址，可改切回單機獨立版');
-        }
-        showToast('已清除已記憶的雲端網址', 'info');
+        openConfirmDialog({
+          tone: 'rose',
+          title: '確定要清除已記憶的雲端網址嗎？',
+          message: '清除後將中斷雲端同步連線（不會刪除本機單機版或 Google 試算表內的資料）。',
+          okText: '確定清除網址',
+          onConfirm: () => {
+            cloudConfig.url = '';
+            cloudConfig.syncedVersion = null;
+            document.getElementById('inpGasUrl').value = '';
+            saveModeAndCloudConfig();
+            if (appMode === 'cloud') {
+              updateCloudStatusUI('idle', '已清除網址，可改切回單機獨立版');
+            }
+            showToast('已清除已記憶的雲端網址', 'info');
+          }
+        });
       });
 
       document.getElementById('btnConflictMerge').addEventListener('click', async function () {
@@ -9516,7 +9657,8 @@
       });
 
       // Force refresh app cache without touching IndexedDB project data
-      document.getElementById('btnForceReloadApp').addEventListener('click', async function () {
+      async function forceUpdateAppVersion() {
+        showToast('正在清除舊快取並重新載入最新版本...', 'info');
         try {
           if ('caches' in window) {
             const keys = await caches.keys();
@@ -9531,7 +9673,9 @@
         const params = new URLSearchParams(location.search || '');
         params.set('v', String(Date.now()));
         location.replace(base + '?' + params.toString());
-      });
+      }
+      document.getElementById('btnForceReloadApp').addEventListener('click', forceUpdateAppVersion);
+      document.getElementById('btnFooterForceReload').addEventListener('click', forceUpdateAppVersion);
 
       // ==========================================
       // 21. PWA Service Worker Registration (HTTPS / localhost only)
