@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="測繪進度管制" />
-  <title>無人機測繪進度管制系統 — 多案件・自訂模式・單機行動版</title>
+  <title>無人機測繪進度管制系統 v5.2 — © 2026 宮驍衛</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3' opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3Cline x1='32' y1='6' x2='32' y2='16' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='58' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='6' y1='32' x2='16' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='48' y1='32' x2='58' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -342,13 +342,23 @@
 
         <!-- Dashboard Title (shown on Dashboard view) -->
         <div id="hdrDashboardTitle" class="min-w-0 hidden">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">無人機測繪進度管制系統</h1>
-          <p class="hidden sm:block text-[11px] text-slate-400 truncate">單機多案件管理・自訂拍攝模式・行動外業 Web GIS</p>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate flex items-center gap-1.5">
+            <span>無人機測繪進度管制系統</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.2</span>
+          </h1>
+          <p class="hidden sm:block text-[11px] text-slate-400 truncate">多案件管理・空域安全規劃 ｜ Copyright © 2026 宮驍衛 版權所有</p>
         </div>
 
         <!-- Quick Project Dropdown (shown on Workspace view) -->
-        <div id="hdrProjectSwitcherWrap" class="flex items-center gap-1.5 min-w-0 flex-1 max-w-md">
-          <select id="selQuickProject" aria-label="切換案件" class="w-full min-w-0 text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 truncate">
+        <div id="hdrProjectSwitcherWrap" class="flex items-center gap-2 min-w-0 flex-1 max-w-2xl">
+          <div class="hidden xl:flex flex-col leading-tight border-l border-slate-700 pl-2.5 shrink-0">
+            <span class="text-xs font-bold text-white flex items-center gap-1">
+              <span>無人機測繪進度管制系統</span>
+              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.2</span>
+            </span>
+            <span class="text-[10px] text-slate-400">Copyright © 2026 宮驍衛</span>
+          </div>
+          <select id="selQuickProject" aria-label="切換案件" class="w-full min-w-0 max-w-md text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 truncate">
             <!-- Populated dynamically -->
           </select>
           <button id="btnEditActiveProject" type="button" title="編輯目前案件資訊" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 shrink-0 transition">
@@ -688,7 +698,7 @@
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-fuchsia-500/50 border border-fuchsia-600 inline-block"></span>模式落差區</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500/45 border border-red-600 inline-block"></span>民航紅區</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/45 border border-amber-600 inline-block"></span>民航黃區</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border-2 border-indigo-600 bg-indigo-500/20 inline-block"></span>圓形規劃</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border-2 border-indigo-600 bg-indigo-500/20 inline-block"></span>圖形規劃</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white inline-block"></span>障礙物</span>
           </div>
           <span id="mapStatusText" class="text-[11px] font-medium text-slate-500 truncate">顯示中：全部模式</span>
@@ -1015,15 +1025,15 @@
               <div id="airspaceComplianceBox" class="hidden rounded-lg p-2.5 text-xs font-medium"></div>
             </div>
 
-            <!-- Section B: Quick Map Radius / Circle Planning Tools -->
+            <!-- Section B: Quick Map Shape Planning Tools (Circle + Polygon) -->
             <div class="bg-indigo-50/75 rounded-xl border border-indigo-200 p-3.5 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                    <i data-lucide="circle-dot" class="w-4 h-4 text-indigo-600"></i>
-                    <span>快速手拉圓形／半徑規劃</span>
+                    <i data-lucide="shapes" class="w-4 h-4 text-indigo-600"></i>
+                    <span>快速圖形規劃（圓形／多邊形）</span>
                   </h2>
-                  <p class="text-[11px] text-slate-600 mt-0.5">在地圖上點圓心並手拉半徑調整大小，快速抓空域安全距離、圓形紅區或大樓環繞半徑。</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">支援手拉圓形半徑（安全距離、圓形紅區、大樓環繞）與手繪可調頂點多邊形，並可一鍵轉為不用飛區。</p>
                 </div>
                 <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-800 cursor-pointer shrink-0">
                   <input id="chkShowPlanningCircles" type="checkbox" checked class="rounded border-indigo-300 text-indigo-600" />
@@ -1031,7 +1041,7 @@
                 </label>
               </div>
 
-              <div class="grid grid-cols-3 gap-1.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 <button id="btnDrawCircleSafety" type="button" class="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-sky-800 text-[11px] font-bold transition">
                   <i data-lucide="ruler" class="w-4 h-4 text-sky-600"></i>
                   <span>安全距離圈</span>
@@ -1044,10 +1054,14 @@
                   <i data-lucide="orbit" class="w-4 h-4 text-indigo-600"></i>
                   <span>大樓環繞圈</span>
                 </button>
+                <button id="btnDrawPlanPoly" type="button" class="flex flex-col items-center justify-center gap-1 p-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition shadow-sm">
+                  <i data-lucide="pentagon" class="w-4 h-4 text-white"></i>
+                  <span>手繪多邊形</span>
+                </button>
               </div>
 
               <div class="flex items-center justify-between pt-1">
-                <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">已建立圓形規劃 (<span id="planningCircleCount">0</span>)</h3>
+                <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">已建立圖形規劃 (<span id="planningCircleCount">0</span>)</h3>
               </div>
               <div id="planningCircleListContainer" class="space-y-2"></div>
             </div>
@@ -1082,10 +1096,16 @@
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <button id="btnStartAddObstacle" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition shadow-sm">
-                  <i data-lucide="map-pin-plus" class="w-3.5 h-3.5"></i>
-                  <span>地圖點選標記障礙物</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button id="btnStartAddObstacle" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition shadow-sm">
+                    <i data-lucide="map-pin-plus" class="w-3.5 h-3.5"></i>
+                    <span>點選標記</span>
+                  </button>
+                  <button id="btnDrawObstaclePoly" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-white hover:bg-amber-100 border border-amber-400 text-amber-900 text-xs font-bold transition">
+                    <i data-lucide="pentagon" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span>手繪障礙多邊形</span>
+                  </button>
+                </div>
                 <div id="obstaclePriorityFilterBar" class="flex items-center gap-1 text-[11px]">
                   <button type="button" data-obs-filter="all" class="px-2 py-1 rounded bg-slate-900 text-white font-semibold">全部</button>
                   <button type="button" data-obs-filter="high" class="px-2 py-1 rounded bg-white border border-red-200 text-red-700 font-semibold">高</button>
@@ -1177,7 +1197,7 @@
 
   <!-- Desktop Footer -->
   <footer class="hidden lg:block bg-white border-t border-slate-200 py-2.5 px-4 text-center text-xs text-slate-500">
-    無人機測繪進度管制系統 v5.1（單機／雲端雙模式・Kenji空域圖資・半徑規劃・障礙物高程）
+    無人機測繪進度管制系統 v5.2（單機／雲端雙模式・Kenji空域圖資・圓形/多邊形規劃・障礙物高程）｜ Copyright © 2026 宮驍衛 版權所有
   </footer>
 
   <!-- ========================================================= -->
@@ -1807,7 +1827,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v5.1)</span>
+            <span>更新版本 (v5.2)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -1968,21 +1988,22 @@
         </button>
       </div>
       <input id="inpCircleId" type="hidden" />
+      <input id="inpCircleShape" type="hidden" value="circle" />
       <div class="space-y-3 text-xs">
         <div>
           <label class="block font-semibold text-slate-700 mb-1" for="inpCircleName">區域名稱 *</label>
-          <input id="inpCircleName" type="text" placeholder="例如：機場邊界 200m 安全緩衝 / A棟大樓環繞圈" class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2" />
+          <input id="inpCircleName" type="text" placeholder="例如：機場邊界 200m 安全緩衝 / A棟大樓輪廓" class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-semibold text-slate-700 mb-1" for="selCircleType">用途類型</label>
             <select id="selCircleType" class="w-full text-sm rounded-lg border border-slate-300 px-2.5 py-2 bg-white">
-              <option value="safety_buffer">空域安全距離圈</option>
-              <option value="red_zone">圓形紅區 / 禁飛圈</option>
-              <option value="orbit_ring">大樓環繞半徑 (POI)</option>
+              <option value="safety_buffer">空域安全距離區</option>
+              <option value="red_zone">紅區 / 臨時禁飛區</option>
+              <option value="orbit_ring">大樓環繞／建物輪廓</option>
             </select>
           </div>
-          <div>
+          <div id="wrapCircleRadiusModal">
             <label class="block font-semibold text-slate-700 mb-1" for="inpCircleRadiusModal">半徑（公尺 m）</label>
             <input id="inpCircleRadiusModal" type="number" min="5" max="20000" step="1" class="w-full text-sm font-mono font-bold rounded-lg border border-slate-300 px-3 py-2" />
           </div>
@@ -2023,6 +2044,10 @@
         <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono text-[11px] text-slate-700">
           <span>標記座標：</span>
           <span id="lblObstacleModalCoords" class="font-bold text-slate-900">24.050000, 120.433300</span>
+        </div>
+        <div id="wrapObstaclePolyBadge" class="hidden flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 text-[11px] text-amber-900">
+          <span id="lblObstaclePolyInfo" class="font-semibold">已包含多邊形範圍</span>
+          <button id="btnClearObsPolyInModal" type="button" class="text-[11px] font-semibold text-rose-600 hover:underline">改回單點標記</button>
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1" for="inpObstacleName">障礙物名稱 *</label>
@@ -3193,12 +3218,16 @@
         }
 
         if (cfg.includeCircles && Array.isArray(proj.planningCircles) && proj.planningCircles.length > 0) {
-          let cXml = '<Folder><name>圓形規劃區 (安全距離／圓形紅區／環繞半徑)</name>';
+          let cXml = '<Folder><name>圖形規劃區 (圓形／多邊形安全距離與紅區)</name>';
           proj.planningCircles.forEach(c => {
             const meta = CIRCLE_TYPE_META[c.type] || CIRCLE_TYPE_META.safety_buffer;
-            const polyFeat = circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM, 64);
-            const desc = `${meta.label}\n${formatCircleMetrics(c.radiusM, c.type)}${c.note ? '\n備註：' + c.note : ''}`;
-            cXml += `<Placemark><name>${escapeXml(c.name)} (R=${Math.round(c.radiusM)}m)</name><description>${escapeXml(desc)}</description><styleUrl>#st_circle_${escapeXml(c.type || 'safety_buffer')}</styleUrl>${featureToKmlGeometry(polyFeat)}</Placemark>`;
+            const polyFeat = getPlanningShapeFeature(c);
+            const isPoly = c.shape === 'polygon' && c.feature;
+            const titleSuffix = isPoly ? `多邊形 ${areaKm2(polyFeat).toFixed(4)} km²` : `R=${Math.round(c.radiusM)}m`;
+            const desc = isPoly
+              ? `${meta.label}（多邊形）\n面積：${areaKm2(polyFeat).toFixed(4)} km²｜周長：${Math.round(computePolygonPerimeterM(polyFeat))} m${c.note ? '\n備註：' + c.note : ''}`
+              : `${meta.label}\n${formatCircleMetrics(c.radiusM, c.type)}${c.note ? '\n備註：' + c.note : ''}`;
+            cXml += `<Placemark><name>${escapeXml(c.name)} (${titleSuffix})</name><description>${escapeXml(desc)}</description><styleUrl>#st_circle_${escapeXml(c.type || 'safety_buffer')}</styleUrl>${featureToKmlGeometry(polyFeat)}</Placemark>`;
           });
           cXml += '</Folder>';
           folders += cXml;
@@ -3208,8 +3237,11 @@
           let oXml = '<Folder><name>最高障礙物高度標記</name>';
           proj.obstacles.forEach(obs => {
             const res = resolveObstaclePriority(obs, proj);
-            const desc = `高度：${obs.heightM} m\n風險優先度：${res.meta.label}\n建議安全返航高度 (RTH)：≥ ${res.safeRthM} m${obs.note ? '\n備註：' + obs.note : ''}`;
-            oXml += `<Placemark><name>[${res.meta.short}] ${escapeXml(obs.name)} (${obs.heightM}m)</name><description>${escapeXml(desc)}</description><styleUrl>#st_obs_${res.level}</styleUrl><Point><altitudeMode>relativeToGround</altitudeMode><coordinates>${obs.lng},${obs.lat},${obs.heightM}</coordinates></Point></Placemark>`;
+            const hasPoly = Boolean(obs.feature);
+            const desc = `高度：${obs.heightM} m\n風險優先度：${res.meta.label}\n建議安全返航高度 (RTH)：≥ ${res.safeRthM} m${hasPoly ? `\n多邊形面積：${areaKm2(obs.feature).toFixed(4)} km²` : ''}${obs.note ? '\n備註：' + obs.note : ''}`;
+            const ptXml = `<Point><altitudeMode>relativeToGround</altitudeMode><coordinates>${obs.lng},${obs.lat},${obs.heightM}</coordinates></Point>`;
+            const geomXml = hasPoly ? `<MultiGeometry>${ptXml}${featureToKmlGeometry(obs.feature)}</MultiGeometry>` : ptXml;
+            oXml += `<Placemark><name>[${res.meta.short}] ${escapeXml(obs.name)} (${obs.heightM}m)</name><description>${escapeXml(desc)}</description><styleUrl>#st_obs_${res.level}</styleUrl>${geomXml}</Placemark>`;
           });
           oXml += '</Folder>';
           folders += oXml;
@@ -4218,8 +4250,29 @@
         radiusM: 100
       };
       let circleLastHandleAt = 0;
+      let pendingPlanPolyFeature = null;
+      let pendingObsPolyFeature = null;
       let obstaclePlaceMode = false;
       let activeObstacleFilter = 'all';
+
+      function computePolygonPerimeterM(feat) {
+        let total = 0;
+        getAllPolygons(feat).forEach(rings => {
+          if (rings && rings[0] && rings[0].length > 1) {
+            const ring = rings[0];
+            for (let i = 1; i < ring.length; i++) {
+              total += haversineMeters(ring[i - 1][1], ring[i - 1][0], ring[i][1], ring[i][0]);
+            }
+          }
+        });
+        return total;
+      }
+
+      function getPlanningShapeFeature(c) {
+        if (!c) return null;
+        if (c.shape === 'polygon' && c.feature) return c.feature;
+        return circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM || 100, 64);
+      }
 
       function haversineMeters(lat1, lng1, lat2, lng2) {
         const R = 6371000;
@@ -4427,10 +4480,13 @@
           showToast('請先在地圖上點擊設定圓心位置', 'error');
           return;
         }
+        pendingPlanPolyFeature = null;
         const existing = circleTool.editId ? proj.planningCircles.find(c => c.id === circleTool.editId) : null;
         const meta = CIRCLE_TYPE_META[circleTool.type] || CIRCLE_TYPE_META.safety_buffer;
         document.getElementById('circleModalTitle').innerHTML = `<i data-lucide="circle-dot" class="w-5 h-5 text-indigo-600"></i><span>${existing ? '更新圓形規劃範圍' : '儲存圓形規劃範圍'}</span>`;
         document.getElementById('inpCircleId').value = existing ? existing.id : '';
+        document.getElementById('inpCircleShape').value = 'circle';
+        document.getElementById('wrapCircleRadiusModal').classList.remove('hidden');
         document.getElementById('inpCircleName').value = existing ? existing.name : `${meta.short} ${Math.round(circleTool.radiusM)}m`;
         document.getElementById('selCircleType').value = circleTool.type;
         document.getElementById('inpCircleRadiusModal').value = String(Math.round(circleTool.radiusM));
@@ -4447,14 +4503,38 @@
         openModal('modalCircleSave');
       }
 
+      function openPlanPolySaveModal(feat) {
+        const proj = getActiveProject();
+        if (!proj || !feat) return;
+        pendingPlanPolyFeature = feat;
+        const aKm2 = areaKm2(feat);
+        const perimM = Math.round(computePolygonPerimeterM(feat));
+        document.getElementById('circleModalTitle').innerHTML = `<i data-lucide="pentagon" class="w-5 h-5 text-indigo-600"></i><span>儲存多邊形規劃範圍</span>`;
+        document.getElementById('inpCircleId').value = '';
+        document.getElementById('inpCircleShape').value = 'polygon';
+        document.getElementById('wrapCircleRadiusModal').classList.add('hidden');
+        document.getElementById('inpCircleName').value = `多邊形規劃 #${(proj.planningCircles || []).length + 1}`;
+        document.getElementById('selCircleType').value = 'safety_buffer';
+        document.getElementById('inpCircleNote').value = '';
+        document.getElementById('lblCircleModalMetrics').textContent = `多邊形面積 ${aKm2.toFixed(4)} km²（${(aKm2 * 100).toFixed(2)} 公頃）｜周長 ${perimM} m`;
+        const wrapNfz = document.getElementById('wrapCircleAlsoNfz');
+        const chkNfz = document.getElementById('chkCircleAlsoNfz');
+        if (wrapNfz && chkNfz) {
+          wrapNfz.classList.add('hidden');
+          chkNfz.checked = false;
+        }
+        openModal('modalCircleSave');
+      }
+
       function convertCircleToNfz(circleObj) {
         const proj = getActiveProject();
         if (!proj || !circleObj) return;
-        const polyFeat = circleToGeoJsonPolygon(circleObj.lat, circleObj.lng, circleObj.radiusM, 64);
+        const polyFeat = getPlanningShapeFeature(circleObj);
+        const isPoly = circleObj.shape === 'polygon' && circleObj.feature;
         proj.nfzList.push({
           id: 'nfz_c_' + Date.now().toString(36),
-          name: `${circleObj.name} (R=${Math.round(circleObj.radiusM)}m)`,
-          note: circleObj.note || '由圓形規劃區轉入之不用飛排除區',
+          name: isPoly ? `${circleObj.name} (多邊形)` : `${circleObj.name} (R=${Math.round(circleObj.radiusM)}m)`,
+          note: circleObj.note || '由快速圖形規劃轉入之不用飛排除區',
           active: true,
           feature: polyFeat
         });
@@ -4473,7 +4553,9 @@
 
         (proj.planningCircles || []).forEach(c => {
           const meta = CIRCLE_TYPE_META[c.type] || CIRCLE_TYPE_META.safety_buffer;
-          const feat = circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM, 64);
+          const isPoly = c.shape === 'polygon' && c.feature;
+          const feat = getPlanningShapeFeature(c);
+          if (!feat) return;
           const gj = L.geoJSON(feat, {
             style: { color: meta.color, weight: 2.2, dashArray: meta.dashArray, fillColor: meta.color, fillOpacity: meta.fillOpacity }
           });
@@ -4481,17 +4563,22 @@
             if (drawMode || circleTool.active || obstaclePlaceMode) return;
             lastPolygonPopupAt = Date.now();
             updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
+            const metricsTxt = isPoly
+              ? `多邊形面積 ${areaKm2(feat).toFixed(4)} km²｜周長 ${Math.round(computePolygonPerimeterM(feat))} m`
+              : formatCircleMetrics(c.radiusM, c.type);
+            const rightMetric = isPoly ? `${areaKm2(feat).toFixed(3)} km²` : `R = ${Math.round(c.radiusM)} m`;
+            const editBtnLabel = isPoly ? '調整頂點' : '調整半徑';
             const html = `
               <div class="text-xs space-y-1.5 min-w-[215px]">
                 <div class="flex items-center justify-between gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${meta.badgeClass}">${escapeXml(meta.label)}</span>
-                  <span class="font-mono font-bold text-slate-900">R = ${Math.round(c.radiusM)} m</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${meta.badgeClass}">${escapeXml(meta.label)}${isPoly ? '・多邊形' : ''}</span>
+                  <span class="font-mono font-bold text-slate-900">${rightMetric}</span>
                 </div>
                 <div class="font-bold text-slate-950">${escapeXml(c.name)}</div>
-                <div class="text-[11px] text-slate-700">${escapeXml(formatCircleMetrics(c.radiusM, c.type))}</div>
+                <div class="text-[11px] text-slate-700">${escapeXml(metricsTxt)}</div>
                 ${c.note ? `<div class="text-[11px] text-slate-600">${escapeXml(c.note)}</div>` : ''}
                 <div class="pt-1 flex flex-wrap gap-1">
-                  <button type="button" data-circle-edit="${escapeXml(c.id)}" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold" style="text-shadow:none">調整半徑</button>
+                  <button type="button" data-circle-edit="${escapeXml(c.id)}" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold" style="text-shadow:none">${editBtnLabel}</button>
                   <button type="button" data-circle-to-nfz="${escapeXml(c.id)}" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold" style="text-shadow:none">轉不用飛區</button>
                   <button type="button" data-circle-del="${escapeXml(c.id)}" class="px-2 py-1 rounded bg-white/85 hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold">刪除</button>
                 </div>
@@ -4502,19 +4589,20 @@
           });
           gj.addTo(mapGroups.planningCircles);
 
-          // Orbit ring inner reference circle
-          if (c.type === 'orbit_ring') {
+          // Orbit ring inner reference circle (circles only)
+          if (!isPoly && c.type === 'orbit_ring') {
             const innerFeat = circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM * 0.5, 48);
             L.geoJSON(innerFeat, {
               style: { color: meta.color, weight: 1.2, dashArray: '3, 5', fill: false, interactive: false }
             }).addTo(mapGroups.planningCircles);
           }
 
-          // Permanent compact radius label at north edge
-          const northPt = destinationPoint(c.lat, c.lng, c.radiusM, 0);
+          // Permanent compact label
+          const labelPt = isPoly ? findNorthernmostAnchor(feat) : destinationPoint(c.lat, c.lng, c.radiusM, 0);
+          const labelTxt = isPoly ? `${escapeXml(c.name)} (${areaKm2(feat).toFixed(3)}km²)` : `${escapeXml(c.name)} (R${Math.round(c.radiusM)}m)`;
           L.tooltip({ permanent: true, direction: 'top', className: 'circle-label-tooltip' })
-            .setLatLng(northPt)
-            .setContent(`${escapeXml(c.name)} (R${Math.round(c.radiusM)}m)`)
+            .setLatLng(labelPt)
+            .setContent(labelTxt)
             .addTo(mapGroups.planningCircles);
         });
       }
@@ -4626,15 +4714,27 @@
               : 'rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900');
       }
 
-      function openObstacleModal(existingObs, lat, lng) {
+      function openObstacleModal(existingObs, lat, lng, polyFeat) {
         const isEdit = Boolean(existingObs);
+        pendingObsPolyFeature = polyFeat !== undefined ? polyFeat : (isEdit && existingObs.feature ? existingObs.feature : null);
         const useLat = isEdit ? existingObs.lat : Number(lat);
         const useLng = isEdit ? existingObs.lng : Number(lng);
-        document.getElementById('obstacleModalTitle').innerHTML = `<i data-lucide="alert-octagon" class="w-5 h-5 text-amber-600"></i><span>${isEdit ? '編輯障礙物高度標記' : '標記最高障礙物高度'}</span>`;
+        document.getElementById('obstacleModalTitle').innerHTML = `<i data-lucide="alert-octagon" class="w-5 h-5 text-amber-600"></i><span>${isEdit ? '編輯障礙物高度標記' : (pendingObsPolyFeature ? '儲存障礙物多邊形與高度' : '標記最高障礙物高度')}</span>`;
         document.getElementById('inpObstacleId').value = isEdit ? existingObs.id : '';
         document.getElementById('inpObstacleLat').value = String(useLat);
         document.getElementById('inpObstacleLng').value = String(useLng);
         document.getElementById('lblObstacleModalCoords').textContent = formatDecimalCoord(useLat, useLng);
+        const polyWrap = document.getElementById('wrapObstaclePolyBadge');
+        const polyInfo = document.getElementById('lblObstaclePolyInfo');
+        if (polyWrap && polyInfo) {
+          if (pendingObsPolyFeature) {
+            polyWrap.classList.remove('hidden');
+            const aKm2 = areaKm2(pendingObsPolyFeature);
+            polyInfo.textContent = `已包含多邊形範圍（${aKm2.toFixed(4)} km²・周長 ${Math.round(computePolygonPerimeterM(pendingObsPolyFeature))} m）`;
+          } else {
+            polyWrap.classList.add('hidden');
+          }
+        }
         document.getElementById('inpObstacleName').value = isEdit ? existingObs.name : '';
         document.getElementById('inpObstacleHeight').value = isEdit ? String(existingObs.heightM) : '';
         document.getElementById('selObstaclePriority').value = isEdit ? (existingObs.priorityMode || 'auto') : 'auto';
@@ -4653,6 +4753,41 @@
 
         (proj.obstacles || []).forEach(obs => {
           const res = resolveObstaclePriority(obs, proj);
+          const hasPoly = Boolean(obs.feature);
+          const polyColor = res.level === 'high' ? '#dc2626' : (res.level === 'medium' ? '#d97706' : '#059669');
+
+          const buildObsPopupHtml = () => `
+            <div class="text-xs space-y-1.5 min-w-[220px]">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${res.meta.badgeClass}">${res.meta.label}${res.isManual ? '（手動）' : '（預估）'}</span>
+                <span class="font-mono font-extrabold text-sm text-slate-950">${obs.heightM} m</span>
+              </div>
+              <div class="font-bold text-slate-950">${escapeXml(obs.name)}${hasPoly ? ' <span class="text-[10px] font-semibold text-amber-700">[多邊形]</span>' : ''}</div>
+              <div class="text-[11px] text-slate-800">建議安全返航高度 (RTH)：<b class="text-red-700">≥ ${res.safeRthM} m</b></div>
+              ${hasPoly ? `<div class="text-[11px] text-slate-700">範圍面積：<b>${areaKm2(obs.feature).toFixed(4)} km²</b>｜周長 ${Math.round(computePolygonPerimeterM(obs.feature))} m</div>` : ''}
+              ${obs.note ? `<div class="text-[11px] text-slate-600">${escapeXml(obs.note)}</div>` : ''}
+              <div class="pt-1 flex flex-wrap items-center gap-1">
+                <button type="button" data-obs-edit="${escapeXml(obs.id)}" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold" style="text-shadow:none">編輯</button>
+                <button type="button" data-obs-edit-poly="${escapeXml(obs.id)}" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold" style="text-shadow:none">${hasPoly ? '調整多邊形' : '畫多邊形'}</button>
+                <button type="button" data-obs-del="${escapeXml(obs.id)}" class="px-2 py-1 rounded bg-white/85 hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold">刪除</button>
+              </div>
+              ${buildPopupCoordFooterHtml(obs.lat, obs.lng)}
+            </div>
+          `;
+
+          if (hasPoly) {
+            const gjObs = L.geoJSON(obs.feature, {
+              style: { color: polyColor, weight: 2.5, dashArray: '5, 4', fillColor: polyColor, fillOpacity: 0.24 }
+            });
+            gjObs.on('click', function (ev) {
+              if (drawMode || circleTool.active || obstaclePlaceMode) return;
+              lastPolygonPopupAt = Date.now();
+              updateClickedCoordState(ev.latlng.lat, ev.latlng.lng, false);
+              openCoordLinkedPopup(ev.latlng, buildObsPopupHtml(), { maxWidth: 300, offset: [0, -10] });
+            });
+            gjObs.addTo(mapGroups.obstacles);
+          }
+
           const marker = L.marker([obs.lat, obs.lng], {
             icon: L.divIcon({
               className: 'obstacle-marker-icon',
@@ -4669,23 +4804,7 @@
             }
             lastPolygonPopupAt = Date.now();
             updateClickedCoordState(obs.lat, obs.lng, false);
-            const html = `
-              <div class="text-xs space-y-1.5 min-w-[215px]">
-                <div class="flex items-center justify-between gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${res.meta.badgeClass}">${res.meta.label}${res.isManual ? '（手動）' : '（預估）'}</span>
-                  <span class="font-mono font-extrabold text-sm text-slate-950">${obs.heightM} m</span>
-                </div>
-                <div class="font-bold text-slate-950">${escapeXml(obs.name)}</div>
-                <div class="text-[11px] text-slate-800">建議安全返航高度 (RTH)：<b class="text-red-700">≥ ${res.safeRthM} m</b></div>
-                ${obs.note ? `<div class="text-[11px] text-slate-600">${escapeXml(obs.note)}</div>` : ''}
-                <div class="pt-1 flex items-center gap-1">
-                  <button type="button" data-obs-edit="${escapeXml(obs.id)}" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold" style="text-shadow:none">編輯</button>
-                  <button type="button" data-obs-del="${escapeXml(obs.id)}" class="px-2 py-1 rounded bg-white/85 hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold">刪除</button>
-                </div>
-                ${buildPopupCoordFooterHtml(obs.lat, obs.lng)}
-              </div>
-            `;
-            openCoordLinkedPopup([obs.lat, obs.lng], html, { maxWidth: 290, offset: [0, -24] });
+            openCoordLinkedPopup([obs.lat, obs.lng], buildObsPopupHtml(), { maxWidth: 300, offset: [0, -24] });
           });
           marker.addTo(mapGroups.obstacles);
         });
@@ -4733,28 +4852,32 @@
           if (compBox) compBox.classList.add('hidden');
         }
 
-        // 2. Planning Circles List
+        // 2. Planning Shapes List (Circles + Polygons)
         const circles = proj.planningCircles || [];
         document.getElementById('planningCircleCount').textContent = String(circles.length);
         const circleWrap = document.getElementById('planningCircleListContainer');
         if (circles.length === 0) {
-          circleWrap.innerHTML = '<div class="text-center py-4 text-xs text-slate-400 border border-dashed border-indigo-200 rounded-xl bg-white/60">尚未建立圓形規劃。點上方「安全距離圈 / 圓形紅區 / 大樓環繞圈」即可在地圖上手拉半徑。</div>';
+          circleWrap.innerHTML = '<div class="text-center py-4 text-xs text-slate-400 border border-dashed border-indigo-200 rounded-xl bg-white/60">尚未建立圖形規劃。點上方「安全距離圈 / 圓形紅區 / 大樓環繞圈 / 手繪多邊形」即可在地圖上快速繪製。</div>';
         } else {
           circleWrap.innerHTML = circles.map(c => {
             const meta = CIRCLE_TYPE_META[c.type] || CIRCLE_TYPE_META.safety_buffer;
-            const circM = Math.round(2 * Math.PI * c.radiusM);
+            const isPoly = c.shape === 'polygon' && c.feature;
+            const metricsLine = isPoly
+              ? `多邊形｜面積 ${areaKm2(c.feature).toFixed(4)} km²｜周長 ${Math.round(computePolygonPerimeterM(c.feature))}m`
+              : `半徑 ${Math.round(c.radiusM)}m｜周長 ${Math.round(2 * Math.PI * c.radiusM)}m`;
             return `<div class="rounded-xl border border-slate-200 bg-white p-2.5 flex items-start justify-between gap-2">
               <div class="min-w-0 space-y-0.5">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${meta.badgeClass}">${escapeXml(meta.short)}</span>
+                  ${isPoly ? '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">多邊形</span>' : ''}
                   <span class="text-xs font-bold text-slate-900 truncate">${escapeXml(c.name)}</span>
                 </div>
-                <div class="text-[11px] font-mono text-indigo-800 font-semibold">半徑 ${Math.round(c.radiusM)}m｜周長 ${circM}m</div>
+                <div class="text-[11px] font-mono text-indigo-800 font-semibold">${metricsLine}</div>
                 ${c.note ? `<div class="text-[11px] text-slate-500 truncate">${escapeXml(c.note)}</div>` : ''}
               </div>
               <div class="flex items-center gap-0.5 shrink-0">
                 <button type="button" data-circle-zoom="${escapeXml(c.id)}" title="定位" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-circle-edit="${escapeXml(c.id)}" title="拖曳調整半徑" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600"><i data-lucide="move" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-circle-edit="${escapeXml(c.id)}" title="${isPoly ? '拖曳調整頂點' : '拖曳調整半徑'}" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600"><i data-lucide="move" class="w-3.5 h-3.5"></i></button>
                 <button type="button" data-circle-to-nfz="${escapeXml(c.id)}" title="轉為本案不用飛區" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600"><i data-lucide="shield-alert" class="w-3.5 h-3.5"></i></button>
                 <button type="button" data-circle-del="${escapeXml(c.id)}" title="刪除" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
@@ -4804,12 +4927,15 @@
         if (filtered.length === 0) {
           obsWrap.innerHTML = `<div class="text-center py-4 text-xs text-slate-400 border border-dashed border-amber-200 rounded-xl bg-white/60">${obstacles.length === 0 ? '尚未標記任何障礙物。點上方「地圖點選標記障礙物」記錄電塔、大樓高度與風險優先度。' : '此優先度分類下無障礙物標記。'}</div>`;
         } else {
-          obsWrap.innerHTML = filtered.map(({ obs, res }) => `
+          obsWrap.innerHTML = filtered.map(({ obs, res }) => {
+            const hasPoly = Boolean(obs.feature);
+            return `
             <div class="rounded-xl border border-slate-200 bg-white p-2.5 flex items-start justify-between gap-2">
               <div class="min-w-0 space-y-0.5">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${res.meta.badgeClass}">${res.meta.label}</span>
                   <span class="font-mono font-extrabold text-xs text-slate-950">${obs.heightM} m</span>
+                  ${hasPoly ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">多邊形</span>' : ''}
                   <span class="text-xs font-bold text-slate-800 truncate">${escapeXml(obs.name)}</span>
                 </div>
                 <div class="text-[11px] text-slate-500 font-mono">${formatDecimalCoord(obs.lat, obs.lng)} ｜ 建議 RTH ≥ ${res.safeRthM}m</div>
@@ -4817,11 +4943,13 @@
               </div>
               <div class="flex items-center gap-0.5 shrink-0">
                 <button type="button" data-obs-zoom="${escapeXml(obs.id)}" title="定位" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-obs-edit-poly="${escapeXml(obs.id)}" title="${hasPoly ? '拖曳調整多邊形頂點' : '手繪此障礙物多邊形範圍'}" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600"><i data-lucide="pentagon" class="w-3.5 h-3.5"></i></button>
                 <button type="button" data-obs-edit="${escapeXml(obs.id)}" title="編輯" class="p-1.5 rounded-lg hover:bg-amber-50 text-amber-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                 <button type="button" data-obs-del="${escapeXml(obs.id)}" title="刪除" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
         }
       }
 
@@ -4834,7 +4962,8 @@
 
       function getDrawColor(mode) {
         if (mode === 'nfz') return '#e11d48';
-        if (mode === 'master' || mode === 'edit_master') return '#d97706';
+        if (mode === 'master' || mode === 'edit_master' || mode === 'obs_poly' || mode === 'edit_obs_poly') return '#d97706';
+        if (mode === 'plan_poly' || mode === 'edit_plan_poly') return '#4f46e5';
         return '#0284c7';
       }
 
@@ -4893,7 +5022,13 @@
           new_zone: '手繪新增分區：點擊新增頂點、拖曳圓點可移動微調，點邊上「+」可加點。',
           edit_zone: isAdjustExisting
             ? '調整分區頂點：直接拖曳任一圓點移動位置，點邊上「+」加點、雙擊頂點可刪點。'
-            : '手繪分區邊界：點擊新增頂點、拖曳圓點可移動微調，點邊上「+」可加點。'
+            : '手繪分區邊界：點擊新增頂點、拖曳圓點可移動微調，點邊上「+」可加點。',
+          plan_poly: '手繪多邊形規劃區：點擊地圖建立外框頂點（至少 3 點），拖曳圓點微調，完成後按「完成繪製」。',
+          edit_plan_poly: '調整規劃多邊形頂點：直接拖曳圓點移動位置，點邊上「+」加點、雙擊刪點，完成後按「完成繪製」。',
+          obs_poly: '手繪障礙物多邊形：框選大樓、高壓電塔群或高樹範圍（至少 3 點），完成後填寫高度與優先度。',
+          edit_obs_poly: isAdjustExisting
+            ? '調整障礙物多邊形頂點：拖曳圓點移動位置、點「+」加點或雙擊刪點，完成後按「完成繪製」。'
+            : '手繪此障礙物多邊形範圍：點擊地圖建立頂點（至少 3 點），完成後按「完成繪製」。'
         };
         document.getElementById('drawBannerText').textContent = msgMap[mode] || msgMap.new_zone;
         updateDrawPreview();
@@ -5125,10 +5260,11 @@
         showToast('已清除地圖上的民航空域圖層', 'info');
       });
 
-      // Quick Circle / Radius Drawing Controls
+      // Quick Shape Planning Controls (Circle + Polygon)
       document.getElementById('btnDrawCircleSafety').addEventListener('click', () => startCircleDrawMode('safety_buffer', null));
       document.getElementById('btnDrawCircleRed').addEventListener('click', () => startCircleDrawMode('red_zone', null));
       document.getElementById('btnDrawCircleOrbit').addEventListener('click', () => startCircleDrawMode('orbit_ring', null));
+      document.getElementById('btnDrawPlanPoly').addEventListener('click', () => { stopSafetyTools(); startDrawMode('plan_poly'); });
       document.getElementById('chkShowPlanningCircles').addEventListener('change', function () {
         const proj = getActiveProject();
         if (!proj) return;
@@ -5156,8 +5292,11 @@
       document.getElementById('selCircleType').addEventListener('change', function () {
         const isRed = this.value === 'red_zone' && !document.getElementById('inpCircleId').value;
         document.getElementById('wrapCircleAlsoNfz').classList.toggle('hidden', !isRed);
-        const r = Number(document.getElementById('inpCircleRadiusModal').value) || circleTool.radiusM;
-        document.getElementById('lblCircleModalMetrics').textContent = formatCircleMetrics(r, this.value);
+        const shape = document.getElementById('inpCircleShape').value || 'circle';
+        if (shape === 'circle') {
+          const r = Number(document.getElementById('inpCircleRadiusModal').value) || circleTool.radiusM;
+          document.getElementById('lblCircleModalMetrics').textContent = formatCircleMetrics(r, this.value);
+        }
       });
       document.getElementById('inpCircleRadiusModal').addEventListener('input', function () {
         const r = Number(this.value) || 50;
@@ -5166,9 +5305,13 @@
       });
       document.getElementById('btnConfirmCircleSave').addEventListener('click', function () {
         const proj = getActiveProject();
-        if (!proj || !circleTool.center) return;
+        const shape = document.getElementById('inpCircleShape').value || 'circle';
+        if (!proj) return;
+        if (shape === 'circle' && !circleTool.center) return;
+        if (shape === 'polygon' && !pendingPlanPolyFeature) return;
+
         const id = document.getElementById('inpCircleId').value;
-        const name = (document.getElementById('inpCircleName').value || '').trim() || '圓形規劃區';
+        const name = (document.getElementById('inpCircleName').value || '').trim() || (shape === 'polygon' ? '多邊形規劃區' : '圓形規劃區');
         const type = document.getElementById('selCircleType').value || 'safety_buffer';
         const radiusM = Math.max(5, Math.min(20000, Number(document.getElementById('inpCircleRadiusModal').value) || circleTool.radiusM || 100));
         const note = (document.getElementById('inpCircleNote').value || '').trim();
@@ -5176,7 +5319,18 @@
 
         if (!Array.isArray(proj.planningCircles)) proj.planningCircles = [];
         let savedObj = null;
-        if (id) {
+        if (shape === 'polygon') {
+          const c = computeCenter(pendingPlanPolyFeature);
+          savedObj = {
+            id: 'poly_' + Date.now().toString(36),
+            shape: 'polygon',
+            name, type, note,
+            lat: c[1], lng: c[0],
+            feature: pendingPlanPolyFeature
+          };
+          proj.planningCircles.push(savedObj);
+          pendingPlanPolyFeature = null;
+        } else if (id) {
           savedObj = (proj.planningCircles || []).find(c => c.id === id);
           if (savedObj) {
             savedObj.name = name; savedObj.type = type; savedObj.radiusM = radiusM; savedObj.note = note;
@@ -5185,6 +5339,7 @@
         } else {
           savedObj = {
             id: 'circ_' + Date.now().toString(36),
+            shape: 'circle',
             name, type, radiusM, note,
             lat: circleTool.center[0], lng: circleTool.center[1]
           };
@@ -5194,21 +5349,28 @@
         if (alsoNfz && savedObj) {
           proj.nfzList.push({
             id: 'nfz_c_' + Date.now().toString(36),
-            name: `${savedObj.name} (R=${Math.round(savedObj.radiusM)}m)`,
-            note: savedObj.note || '由圓形紅區同步建立之不用飛排除區',
+            name: shape === 'polygon' ? `${savedObj.name} (多邊形)` : `${savedObj.name} (R=${Math.round(savedObj.radiusM)}m)`,
+            note: savedObj.note || '由快速圖形規劃同步建立之不用飛排除區',
             active: true,
-            feature: circleToGeoJsonPolygon(savedObj.lat, savedObj.lng, savedObj.radiusM, 64)
+            feature: getPlanningShapeFeature(savedObj)
           });
         }
         touchProject(proj);
         stopSafetyTools();
         closeModal('modalCircleSave');
         refreshWorkspace();
-        showToast(`已儲存「${name}」（半徑 ${Math.round(radiusM)}m）${alsoNfz ? '並同步加入不用飛區' : ''}`, 'success');
+        const msgSuffix = shape === 'polygon' ? `多邊形 ${areaKm2(savedObj.feature).toFixed(4)} km²` : `半徑 ${Math.round(radiusM)}m`;
+        showToast(`已儲存「${name}」（${msgSuffix}）${alsoNfz ? '並同步加入不用飛區' : ''}`, 'success');
       });
 
       // Highest Obstacle Height Marker Controls
       document.getElementById('btnStartAddObstacle').addEventListener('click', startObstaclePlaceMode);
+      document.getElementById('btnDrawObstaclePoly').addEventListener('click', () => { stopSafetyTools(); startDrawMode('obs_poly'); });
+      document.getElementById('btnClearObsPolyInModal').addEventListener('click', function () {
+        pendingObsPolyFeature = null;
+        document.getElementById('wrapObstaclePolyBadge').classList.add('hidden');
+        showToast('已清除多邊形，儲存後將改回單點障礙物標記', 'info');
+      });
       document.getElementById('chkShowObstacles').addEventListener('change', function () {
         const proj = getActiveProject();
         if (!proj) return;
@@ -5245,13 +5407,19 @@
 
         if (!Array.isArray(proj.obstacles)) proj.obstacles = [];
         if (id) {
-          if (o) { o.name = name; o.heightM = heightM; o.priorityMode = priorityMode; o.note = note; }
+          const o = proj.obstacles.find(item => item.id === id);
+          if (o) {
+            o.name = name; o.heightM = heightM; o.priorityMode = priorityMode; o.note = note;
+            o.feature = pendingObsPolyFeature || null;
+          }
         } else {
           proj.obstacles.push({
             id: 'obs_' + Date.now().toString(36),
-            name, heightM, priorityMode, note, lat, lng
+            name, heightM, priorityMode, note, lat, lng,
+            feature: pendingObsPolyFeature || null
           });
         }
+        pendingObsPolyFeature = null;
         proj.showObstacles = true;
         touchProject(proj);
         closeModal('modalObstacleForm');
@@ -5289,13 +5457,21 @@
         const btnCircleZoom = e.target.closest('[data-circle-zoom]');
         if (btnCircleZoom && proj) {
           const c = proj.planningCircles.find(x => x.id === btnCircleZoom.getAttribute('data-circle-zoom'));
-          if (c) zoomToFeature(circleToGeoJsonPolygon(c.lat, c.lng, c.radiusM, 32), true);
+          if (c) zoomToFeature(getPlanningShapeFeature(c), true);
           return;
         }
         const btnCircleEdit = e.target.closest('[data-circle-edit]');
         if (btnCircleEdit && proj) {
           const c = proj.planningCircles.find(x => x.id === btnCircleEdit.getAttribute('data-circle-edit'));
-          if (c) startCircleDrawMode(c.type, c);
+          if (c) {
+            if (c.shape === 'polygon' && c.feature) {
+              const pts = extractEditableOuterRing(c.feature);
+              zoomToFeature(c.feature, false);
+              startDrawMode('edit_plan_poly', c.id, pts);
+            } else {
+              startCircleDrawMode(c.type, c);
+            }
+          }
           return;
         }
         const btnCircleNfz = e.target.closest('[data-circle-to-nfz]');
@@ -5319,8 +5495,24 @@
         if (btnObsZoom && proj) {
           const o = proj.obstacles.find(x => x.id === btnObsZoom.getAttribute('data-obs-zoom'));
           if (o) {
-            if (isMobileViewport()) setMobileTab('map');
-            setTimeout(() => { map.invalidateSize(); map.setView([o.lat, o.lng], Math.max(map.getZoom(), 16)); }, isMobileViewport() ? 80 : 0);
+            if (o.feature) {
+              zoomToFeature(o.feature, true);
+            } else {
+              if (isMobileViewport()) setMobileTab('map');
+              setTimeout(() => { map.invalidateSize(); map.setView([o.lat, o.lng], Math.max(map.getZoom(), 16)); }, isMobileViewport() ? 80 : 0);
+            }
+          }
+          return;
+        }
+        const btnObsEditPoly = e.target.closest('[data-obs-edit-poly]');
+        if (btnObsEditPoly && proj) {
+          const o = proj.obstacles.find(x => x.id === btnObsEditPoly.getAttribute('data-obs-edit-poly'));
+          if (o) {
+            map.closePopup();
+            stopSafetyTools();
+            const pts = o.feature ? extractEditableOuterRing(o.feature) : [];
+            if (o.feature) zoomToFeature(o.feature, false);
+            startDrawMode('edit_obs_poly', o.id, pts);
           }
           return;
         }
@@ -5388,6 +5580,48 @@
             stopDrawMode();
             refreshWorkspace();
             showToast(`已更新「${z.name}」範圍（${area.toFixed(3)} km²）`, 'success');
+            return;
+          }
+        }
+
+        if (drawMode === 'plan_poly') {
+          stopDrawMode();
+          openPlanPolySaveModal(feat);
+          return;
+        }
+
+        if (drawMode === 'edit_plan_poly' && drawTargetZoneId) {
+          const c = (proj.planningCircles || []).find(item => item.id === drawTargetZoneId);
+          if (c) {
+            const ctr = computeCenter(feat);
+            c.shape = 'polygon';
+            c.feature = feat;
+            c.lat = ctr[1]; c.lng = ctr[0];
+            touchProject(proj);
+            stopDrawMode();
+            refreshWorkspace();
+            showToast(`已更新「${c.name}」多邊形頂點（${area.toFixed(4)} km²）`, 'success');
+            return;
+          }
+        }
+
+        if (drawMode === 'obs_poly') {
+          const ctr = computeCenter(feat);
+          stopDrawMode();
+          openObstacleModal(null, ctr[1], ctr[0], feat);
+          return;
+        }
+
+        if (drawMode === 'edit_obs_poly' && drawTargetZoneId) {
+          const o = (proj.obstacles || []).find(item => item.id === drawTargetZoneId);
+          if (o) {
+            const ctr = computeCenter(feat);
+            o.feature = feat;
+            o.lat = ctr[1]; o.lng = ctr[0];
+            touchProject(proj);
+            stopDrawMode();
+            refreshWorkspace();
+            showToast(`已更新障礙物「${o.name}」多邊形範圍（${area.toFixed(4)} km²）`, 'success');
             return;
           }
         }
