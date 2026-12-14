@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="測繪進度管制" />
-  <title>無人機測繪進度管制系統 v5.7 — © 2026 宮驍衛</title>
+  <title>無人機測繪進度管制系統 v5.8 — © 2026 宮驍衛</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3' opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3Cline x1='32' y1='6' x2='32' y2='16' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='58' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='6' y1='32' x2='16' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='48' y1='32' x2='58' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -385,7 +385,7 @@
         <div id="hdrDashboardTitle" class="min-w-0 hidden">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate flex items-center gap-1.5">
             <span>無人機測繪進度管制系統</span>
-            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.7</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.8</span>
           </h1>
           <p class="hidden sm:block text-[11px] text-slate-400 truncate">多案件管理・空域安全規劃 ｜ Copyright © 2026 宮驍衛 版權所有</p>
         </div>
@@ -395,7 +395,7 @@
           <div class="hidden xl:flex flex-col leading-tight border-l border-slate-700 pl-2.5 shrink-0">
             <span class="text-xs font-bold text-white flex items-center gap-1">
               <span>無人機測繪進度管制系統</span>
-              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.7</span>
+              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.8</span>
             </span>
             <span class="text-[10px] text-slate-400">Copyright © 2026 宮驍衛</span>
           </div>
@@ -695,8 +695,104 @@
           </div>
         </div>
 
-        <!-- Map Container -->
-        <div id="map" class="w-full h-[calc(100dvh-255px)] min-h-[350px] lg:h-[560px] xl:h-[600px] bg-slate-200 relative"></div>
+        <!-- Map Container + Docked Zone Progress Briefing Card -->
+        <div id="mapStageWrap" class="relative z-0 w-full">
+          <div id="map" class="w-full h-[calc(100dvh-255px)] min-h-[350px] lg:h-[560px] xl:h-[600px] bg-slate-200 relative z-0"></div>
+
+          <!-- Docked In-Map Zone Progress Briefing Card (Auto-frames map + zone beside card for screenshots) -->
+          <div id="modalZoneBriefing" class="hidden pointer-events-none absolute inset-x-2 bottom-2 sm:inset-auto sm:top-2.5 sm:right-2.5 z-[1050] sm:w-[276px]">
+            <div id="zoneBriefingCard" class="pointer-events-auto bg-white/95 rounded-2xl shadow-xl border border-slate-200/90 w-full overflow-hidden">
+              <!-- Top Color Accent Bar -->
+              <div id="zoneBriefingAccent" class="h-1.5 w-full bg-sky-500"></div>
+
+              <!-- Executive Header -->
+              <div class="px-3.5 pt-2.5 pb-2 border-b border-slate-100">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                      <span id="zoneBriefingProjName" class="truncate">案件名稱</span>
+                      <span>•</span>
+                      <span id="zoneBriefingDate" class="shrink-0">2026-01-01</span>
+                    </div>
+                    <div class="mt-0.5 flex items-center gap-1.5 flex-wrap">
+                      <span id="zoneBriefingColorDot" class="w-3 h-3 rounded shrink-0 bg-sky-500 shadow-sm"></span>
+                      <h3 id="zoneBriefingTitle" class="text-base font-extrabold text-slate-900 tracking-tight">A 區</h3>
+                      <span id="zoneBriefingStatusBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">進行中</span>
+                    </div>
+                  </div>
+                  <button id="btnZoneBriefingCloseX" type="button" class="p-1 -mr-1 -mt-0.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0" aria-label="關閉視窗">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <!-- Quick Zone Switcher Pills -->
+                <div id="zoneBriefingTabs" class="mt-2 flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+              </div>
+
+              <!-- Main Briefing Body -->
+              <div class="p-3 space-y-2.5">
+                <!-- Hero Completion Card -->
+                <div class="rounded-xl bg-slate-900 text-white p-3 shadow-sm">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-300">本區完成進度</span>
+                    <span id="zoneBriefingPctBig" class="text-2xl font-black tracking-tight text-sky-400 tabular-nums">0.0%</span>
+                  </div>
+                  <div class="mt-1.5 flex items-baseline gap-1 flex-wrap">
+                    <span class="text-[11px] text-slate-300">已完成</span>
+                    <span id="zoneBriefingDoneMain" class="text-lg font-extrabold text-emerald-400 tabular-nums">0.00</span>
+                    <span class="text-xs text-slate-400 font-semibold">/</span>
+                    <span class="text-[11px] text-slate-300">共</span>
+                    <span id="zoneBriefingTotalMain" class="text-lg font-extrabold text-white tabular-nums">0.00</span>
+                    <span class="text-[11px] font-semibold text-slate-300">km²</span>
+                  </div>
+                  <div class="mt-2 h-2 w-full bg-slate-700/80 rounded-full overflow-hidden">
+                    <div id="zoneBriefingProgressBar" class="h-full rounded-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- 3 KPI Stat Tiles -->
+                <div class="grid grid-cols-3 gap-1.5">
+                  <div class="rounded-lg border border-emerald-200 bg-emerald-50/75 p-1.5 text-center">
+                    <div class="text-[10px] font-semibold text-emerald-800">已完成</div>
+                    <div id="zoneBriefingKpiDone" class="mt-0.5 text-sm font-extrabold text-emerald-700 tabular-nums">0.00</div>
+                    <div class="text-[9.5px] text-emerald-700/80 font-medium">km²</div>
+                  </div>
+                  <div class="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-center">
+                    <div class="text-[10px] font-semibold text-slate-600">區域總面積</div>
+                    <div id="zoneBriefingKpiTotal" class="mt-0.5 text-sm font-extrabold text-slate-900 tabular-nums">0.00</div>
+                    <div id="zoneBriefingKpiTotalSub" class="text-[9.5px] text-slate-500 font-medium">有效應飛</div>
+                  </div>
+                  <div class="rounded-lg border border-amber-200 bg-amber-50/75 p-1.5 text-center">
+                    <div class="text-[10px] font-semibold text-amber-800">剩餘待飛</div>
+                    <div id="zoneBriefingKpiRem" class="mt-0.5 text-sm font-extrabold text-amber-700 tabular-nums">0.00</div>
+                    <div id="zoneBriefingKpiRemSub" class="text-[9.5px] text-amber-700/80 font-medium">km²</div>
+                  </div>
+                </div>
+
+                <!-- Optional NFZ Exclusion Note -->
+                <div id="zoneBriefingExclNote" class="hidden rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1.5 text-[10px] text-slate-600 flex items-center justify-between gap-1.5">
+                  <span>原始：<b id="zoneBriefingRawKm2" class="text-slate-800">0.00</b> km²</span>
+                  <span>已扣不用飛：<b id="zoneBriefingExclKm2" class="text-orange-700">0.00</b> km²</span>
+                </div>
+              </div>
+
+              <!-- Footer Actions -->
+              <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <button id="btnZoneBriefingCopy" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">
+                    <i data-lucide="copy" class="w-3 h-3"></i>
+                    <span>複製文字</span>
+                  </button>
+                  <button id="btnZoneBriefingZoom" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition" title="重新置中縮放此區">
+                    <i data-lucide="crosshair" class="w-3 h-3"></i>
+                    <span>重新對齊</span>
+                  </button>
+                </div>
+                <button id="btnZoneBriefingClose" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-200/70 transition">關閉</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <!-- Clicked Coordinate Readout & Quick External Map Bar -->
         <div id="mapCoordBar" class="px-3 py-2 bg-sky-50/80 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1255,10 +1351,10 @@
   <!-- Responsive Footer (Visible on Desktop, Tablet & Mobile) -->
   <footer class="block bg-white border-t border-slate-200 pt-2.5 pb-20 lg:pb-2.5 px-3 sm:px-4 text-center text-[11px] sm:text-xs text-slate-500">
     <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.7</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
+      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.8</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
       <button id="btnFooterForceReload" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-[11px] transition" title="清除瀏覽器快取並強制更新至最新版（不會刪除案件資料）">
         <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-        <span>強制更新版本 (v5.7)</span>
+        <span>強制更新版本 (v5.8)</span>
       </button>
     </div>
   </footer>
@@ -1890,7 +1986,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v5.7)</span>
+            <span>更新版本 (v5.8)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -2149,100 +2245,6 @@
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" class="modal-close px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100" data-target="modalObstacleForm">取消</button>
         <button id="btnConfirmObstacleSave" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white">儲存標記</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: Zone Progress Briefing (Screenshot-ready for Supervisors) -->
-  <div id="modalZoneBriefing" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
-    <div id="zoneBriefingCard" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full max-h-[90vh] overflow-y-auto">
-      <!-- Top Color Accent Bar -->
-      <div id="zoneBriefingAccent" class="h-2 w-full bg-sky-500 rounded-t-2xl"></div>
-
-      <!-- Executive Header -->
-      <div class="px-5 pt-4 pb-3 border-b border-slate-100">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-              <span id="zoneBriefingProjName" class="truncate">案件名稱</span>
-              <span>•</span>
-              <span id="zoneBriefingDate" class="shrink-0">2026-01-01</span>
-            </div>
-            <div class="mt-1 flex items-center gap-2 flex-wrap">
-              <span id="zoneBriefingColorDot" class="w-3.5 h-3.5 rounded-md shrink-0 bg-sky-500 shadow-sm"></span>
-              <h3 id="zoneBriefingTitle" class="text-xl font-extrabold text-slate-900 tracking-tight">A 區</h3>
-              <span id="zoneBriefingStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200">進行中</span>
-            </div>
-          </div>
-          <button type="button" class="modal-close p-1.5 -mr-1 -mt-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0" data-target="modalZoneBriefing" aria-label="關閉視窗">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
-
-        <!-- Quick Zone Switcher Pills -->
-        <div id="zoneBriefingTabs" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-      </div>
-
-      <!-- Main Briefing Body -->
-      <div class="p-5 space-y-4">
-        <!-- Hero Completion Card -->
-        <div class="rounded-xl bg-slate-900 text-white p-4 shadow-sm">
-          <div class="flex items-baseline justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-300 tracking-wide">本區完成進度</span>
-            <span id="zoneBriefingPctBig" class="text-3xl font-black tracking-tight text-sky-400 tabular-nums">0.0%</span>
-          </div>
-          <div class="mt-2.5 flex items-baseline gap-1.5 flex-wrap">
-            <span class="text-xs text-slate-300">已完成</span>
-            <span id="zoneBriefingDoneMain" class="text-2xl font-extrabold text-emerald-400 tabular-nums">0.00</span>
-            <span class="text-sm text-slate-400 font-semibold">/</span>
-            <span class="text-xs text-slate-300">本區共</span>
-            <span id="zoneBriefingTotalMain" class="text-2xl font-extrabold text-white tabular-nums">0.00</span>
-            <span class="text-xs font-semibold text-slate-300">平方公里 (km²)</span>
-          </div>
-          <div class="mt-3 h-2.5 w-full bg-slate-700/80 rounded-full overflow-hidden">
-            <div id="zoneBriefingProgressBar" class="h-full rounded-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- 3 KPI Stat Tiles -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-center">
-            <div class="text-[11px] font-semibold text-emerald-800">已完成面積</div>
-            <div id="zoneBriefingKpiDone" class="mt-1 text-base font-extrabold text-emerald-700 tabular-nums">0.00</div>
-            <div class="text-[10px] text-emerald-700/80 font-medium">平方公里</div>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
-            <div class="text-[11px] font-semibold text-slate-600">區域總面積</div>
-            <div id="zoneBriefingKpiTotal" class="mt-1 text-base font-extrabold text-slate-900 tabular-nums">0.00</div>
-            <div id="zoneBriefingKpiTotalSub" class="text-[10px] text-slate-500 font-medium">有效應飛</div>
-          </div>
-          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-center">
-            <div class="text-[11px] font-semibold text-amber-800">剩餘待飛</div>
-            <div id="zoneBriefingKpiRem" class="mt-1 text-base font-extrabold text-amber-700 tabular-nums">0.00</div>
-            <div id="zoneBriefingKpiRemSub" class="text-[10px] text-amber-700/80 font-medium">平方公里</div>
-          </div>
-        </div>
-
-        <!-- Optional NFZ Exclusion Note -->
-        <div id="zoneBriefingExclNote" class="hidden rounded-lg bg-slate-100 border border-slate-200 px-3 py-2 text-[11px] text-slate-600 flex items-center justify-between gap-2">
-          <span>原始區域面積：<b id="zoneBriefingRawKm2" class="text-slate-800">0.00</b> km²</span>
-          <span>已扣除不用飛：<b id="zoneBriefingExclKm2" class="text-rose-700">0.00</b> km²</span>
-        </div>
-      </div>
-
-      <!-- Footer Actions -->
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 rounded-b-2xl flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button id="btnZoneBriefingCopy" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span>複製彙報文字</span>
-          </button>
-          <button id="btnZoneBriefingZoom" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition">
-            <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
-            <span>聚焦此區</span>
-          </button>
-        </div>
-        <button type="button" class="modal-close px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition" data-target="modalZoneBriefing">關閉</button>
       </div>
     </div>
   </div>
@@ -6097,6 +6099,7 @@
 
       function openProjectWorkspace(projectId, fitMap, skipCloudPush) {
         stopDrawMode();
+        closeZoneBriefingCard();
         clearClickedCoordPin();
         map.closePopup();
         mapGroups.highlight.clearLayers();
@@ -7067,8 +7070,61 @@
           exclNoteEl.classList.add('hidden');
         }
 
-        openModal('modalZoneBriefing');
+        // Dock card cleanly inside the map (no full-screen backdrop) & highlight selected zone
+        const cardWrap = document.getElementById('modalZoneBriefing');
+        if (cardWrap) cardWrap.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+
+        mapGroups.highlight.clearLayers();
+        if (zs.rawFeat) {
+          L.geoJSON(zs.rawFeat, { style: { color: '#0f172a', weight: 7, opacity: 0.72, fill: false, interactive: false } }).addTo(mapGroups.highlight);
+          L.geoJSON(zs.rawFeat, { style: { color: accentColor, weight: 4, opacity: 1, fillColor: accentColor, fillOpacity: 0.16, interactive: false } }).addTo(mapGroups.highlight);
+          fitZoneWithBriefingCard(zs.rawFeat);
+        }
       }
+
+      function fitZoneWithBriefingCard(feat) {
+        if (!feat) return;
+        if (isMobileViewport()) setMobileTab('map');
+        setTimeout(() => {
+          try {
+            map.invalidateSize();
+            const bbox = computeBbox(feat);
+            const mapEl = document.getElementById('map');
+            const mapW = (mapEl && mapEl.clientWidth) ? mapEl.clientWidth : (window.innerWidth || 800);
+            const mapH = (mapEl && mapEl.clientHeight) ? mapEl.clientHeight : 560;
+            if (mapW < 640) {
+              // Phone: card docked at bottom -> auto-zoom zone cleanly into upper half of map
+              const cardEl = document.getElementById('zoneBriefingCard');
+              const cardH = (cardEl && cardEl.offsetHeight) ? Math.min(cardEl.offsetHeight + 18, Math.round(mapH * 0.56)) : 230;
+              map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], {
+                paddingTopLeft: [20, 20],
+                paddingBottomRight: [20, cardH],
+                maxZoom: 16
+              });
+            } else {
+              // Desktop / iPad: card docked at top-right -> auto-zoom zone cleanly into left open area beside card
+              const cardEl = document.getElementById('zoneBriefingCard');
+              const cardW = (cardEl && cardEl.offsetWidth) ? Math.min(cardEl.offsetWidth + 24, Math.round(mapW * 0.52)) : 300;
+              map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], {
+                paddingTopLeft: [28, 28],
+                paddingBottomRight: [cardW, 28],
+                maxZoom: 16
+              });
+            }
+          } catch (e) {}
+        }, isMobileViewport() ? 90 : 30);
+      }
+
+      function closeZoneBriefingCard() {
+        activeBriefingZoneId = null;
+        const cardWrap = document.getElementById('modalZoneBriefing');
+        if (cardWrap) cardWrap.classList.add('hidden');
+        mapGroups.highlight.clearLayers();
+      }
+
+      document.getElementById('btnZoneBriefingCloseX').addEventListener('click', closeZoneBriefingCard);
+      document.getElementById('btnZoneBriefingClose').addEventListener('click', closeZoneBriefingCard);
 
       document.getElementById('zoneBriefingTabs').addEventListener('click', function (e) {
         const btn = e.target.closest('[data-briefing-switch-zone]');
@@ -7097,20 +7153,15 @@
         if (!proj || !computed || !activeBriefingZoneId) return;
         const zs = computed.zoneStats[activeBriefingZoneId];
         if (zs && zs.rawFeat) {
-          closeModal('modalZoneBriefing');
-          zoomToFeature(zs.rawFeat, false);
+          fitZoneWithBriefingCard(zs.rawFeat);
         }
-      });
-
-      document.getElementById('modalZoneBriefing').addEventListener('click', function (e) {
-        if (e.target === this) closeModal('modalZoneBriefing');
       });
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           const modal = document.getElementById('modalZoneBriefing');
           if (modal && !modal.classList.contains('hidden')) {
-            closeModal('modalZoneBriefing');
+            closeZoneBriefingCard();
           }
         }
       });

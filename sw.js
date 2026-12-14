@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uav-survey-pwa-v5-7';
+const CACHE_NAME = 'uav-survey-pwa-v5-8';
 const APP_SHELL = [
   './',
   './index.html',
