@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="測繪進度管制" />
-  <title>無人機測繪進度管制系統 v5.8 — © 2026 宮驍衛</title>
+  <title>無人機測繪進度管制系統 v5.9 — © 2026 宮驍衛</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3' opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3Cline x1='32' y1='6' x2='32' y2='16' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='58' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='6' y1='32' x2='16' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='48' y1='32' x2='58' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -385,7 +385,7 @@
         <div id="hdrDashboardTitle" class="min-w-0 hidden">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate flex items-center gap-1.5">
             <span>無人機測繪進度管制系統</span>
-            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.8</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.9</span>
           </h1>
           <p class="hidden sm:block text-[11px] text-slate-400 truncate">多案件管理・空域安全規劃 ｜ Copyright © 2026 宮驍衛 版權所有</p>
         </div>
@@ -395,7 +395,7 @@
           <div class="hidden xl:flex flex-col leading-tight border-l border-slate-700 pl-2.5 shrink-0">
             <span class="text-xs font-bold text-white flex items-center gap-1">
               <span>無人機測繪進度管制系統</span>
-              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.8</span>
+              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.9</span>
             </span>
             <span class="text-[10px] text-slate-400">Copyright © 2026 宮驍衛</span>
           </div>
@@ -619,9 +619,16 @@
                 <input id="chkShowGap" type="checkbox" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
                 <span>待飛缺口</span>
               </label>
-              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-fuchsia-800 cursor-pointer select-none bg-fuchsia-50/70 hover:bg-fuchsia-100/70 px-2.5 py-1.5 rounded-lg border border-fuchsia-200" title="高亮標示「其他模式已有登錄、但特定模式漏掉」的不一致落差區塊">
-                <input id="chkShowDiscrepancy" type="checkbox" class="rounded border-fuchsia-300 text-fuchsia-600 focus:ring-fuchsia-500" />
-                <span>模式落差區</span>
+              <span class="inline-flex items-center bg-fuchsia-50/70 hover:bg-fuchsia-100/70 rounded-lg border border-fuchsia-200 overflow-hidden">
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-fuchsia-800 cursor-pointer select-none pl-2.5 pr-1.5 py-1.5" title="抓出「部分模式有飛、但其他模式漏勾」的不一致區塊（紫紅色高亮）">
+                  <input id="chkShowDiscrepancy" type="checkbox" class="rounded border-fuchsia-300 text-fuchsia-600 focus:ring-fuchsia-500" />
+                  <span>模式落差區</span>
+                </label>
+                <button id="btnHelpDiscrepancy" type="button" title="什麼是「模式落差區」？點擊查看說明" class="px-1.5 py-1.5 text-[11px] font-bold text-fuchsia-600 hover:bg-fuchsia-200/70 border-l border-fuchsia-200/80 transition">?</button>
+              </span>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 cursor-pointer select-none bg-emerald-50/80 hover:bg-emerald-100/80 px-2 py-1.5 rounded-lg border border-emerald-200" title="在目前地圖（含衛星影像）上直接疊加內政部國土測繪中心等高線圖層">
+                <input id="chkShowContour" type="checkbox" class="rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500" />
+                <span>等高線</span>
               </label>
               <label class="inline-flex items-center gap-1 text-xs font-semibold text-red-700 cursor-pointer select-none bg-red-50/80 hover:bg-red-100/80 px-2 py-1.5 rounded-lg border border-red-200" title="顯示空拍前查一下 (Kenji) 紅區／臨時禁飛／要塞堡壘">
                 <input id="chkShowAirspaceRed" type="checkbox" class="rounded border-red-300 text-red-600 focus:ring-red-500" />
@@ -638,6 +645,8 @@
               <select id="selBasemap" aria-label="切換底圖" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
                 <option value="imagery">衛星影像</option>
                 <option value="street">街道地圖</option>
+                <option value="rudy_topo">魯地圖等高線</option>
+                <option value="nlsc_topo">國土測繪等高線</option>
               </select>
             </div>
             <div class="flex items-center gap-1.5">
@@ -805,6 +814,7 @@
               <span class="inline-flex items-center gap-1 font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-sky-200 shadow-sm select-all" id="lblCoordDecimal">24.050000, 120.433300</span>
               <span id="lblCoordDms" class="hidden sm:inline font-mono text-[11px] text-slate-500"></span>
               <span id="lblCoordZoneBadge" class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-semibold"></span>
+              <span id="lblCoordElevBadge" class="hidden px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold" title="該點地面海拔高度（Open-Meteo DEM 地形參考值）"></span>
             </div>
             <div class="flex flex-wrap items-center gap-1 ml-auto">
               <button id="btnBarCopyCoord" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition shadow-sm">
@@ -1351,10 +1361,10 @@
   <!-- Responsive Footer (Visible on Desktop, Tablet & Mobile) -->
   <footer class="block bg-white border-t border-slate-200 pt-2.5 pb-20 lg:pb-2.5 px-3 sm:px-4 text-center text-[11px] sm:text-xs text-slate-500">
     <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.8</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
+      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.9</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
       <button id="btnFooterForceReload" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-[11px] transition" title="清除瀏覽器快取並強制更新至最新版（不會刪除案件資料）">
         <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-        <span>強制更新版本 (v5.8)</span>
+        <span>強制更新版本 (v5.9)</span>
       </button>
     </div>
   </footer>
@@ -1986,7 +1996,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v5.8)</span>
+            <span>更新版本 (v5.9)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -3455,6 +3465,21 @@
       const streetTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri', maxZoom: 19
       });
+      const rudyTopoTile = L.tileLayer('https://tile.happyman.idv.tw/map/rudy/{z}/{x}/{y}.png', {
+        attribution: '魯地圖 Taiwan TOPO &copy; Rudy / OSM', maxNativeZoom: 17, maxZoom: 19
+      });
+      const nlscTopoTile = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP5/default/GoogleMapsCompatible/{z}/{y}/{x}', {
+        attribution: '國土測繪中心 EMAP5 (含等高線)', maxNativeZoom: 18, maxZoom: 19
+      });
+      const contourOverlayTile = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/MOI_CONTOUR/default/GoogleMapsCompatible/{z}/{y}/{x}', {
+        attribution: '等高線 &copy; 內政部國土測繪中心', maxNativeZoom: 18, maxZoom: 19, opacity: 0.85, zIndex: 250
+      });
+      const baseTileLayers = {
+        imagery: imageryTile,
+        street: streetTile,
+        rudy_topo: rudyTopoTile,
+        nlsc_topo: nlscTopoTile
+      };
       imageryTile.addTo(map);
 
       const mapGroups = {
@@ -3579,6 +3604,7 @@
         }
         if (lnkMaps) lnkMaps.href = buildGoogleMapsUrl(lat, lng);
         if (lnkEarth) lnkEarth.href = buildGoogleEarthUrl(lat, lng);
+        fetchClickedPointElevation(lat, lng, coordPinSeq);
 
         mapGroups.clickedPin.clearLayers();
         if (showPin !== false) {
@@ -3602,8 +3628,29 @@
         mapGroups.clickedPin.clearLayers();
         const hintEl = document.getElementById('mapCoordEmptyHint');
         const activeWrap = document.getElementById('mapCoordActiveWrap');
+        const elevEl = document.getElementById('lblCoordElevBadge');
         if (hintEl) hintEl.classList.remove('hidden');
         if (activeWrap) activeWrap.classList.add('hidden');
+        if (elevEl) { elevEl.classList.add('hidden'); elevEl.textContent = ''; }
+      }
+
+      function fetchClickedPointElevation(lat, lng, token) {
+        const elevEl = document.getElementById('lblCoordElevBadge');
+        if (!elevEl || typeof fetch !== 'function') return;
+        elevEl.classList.add('hidden');
+        elevEl.textContent = '';
+        const url = `https://api.open-meteo.com/v1/elevation?latitude=${Number(lat).toFixed(5)}&longitude=${Number(lng).toFixed(5)}`;
+        fetch(url, { mode: 'cors' })
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (token !== coordPinSeq) return;
+            const elev = data && Array.isArray(data.elevation) && typeof data.elevation[0] === 'number' ? data.elevation[0] : null;
+            if (elev !== null && !isNaN(elev)) {
+              elevEl.textContent = `⛰ 海拔 ${Math.round(elev)} m`;
+              elevEl.classList.remove('hidden');
+            }
+          })
+          .catch(() => {});
       }
 
       function openCoordLinkedPopup(latlng, html, popupOpts) {
@@ -7613,15 +7660,39 @@
         if (!proj) return;
         proj.showDiscrepancyOverlay = this.checked;
         refreshWorkspace();
+        if (this.checked && computed && (computed.discrepancyKm2 || 0) < 0.0001) {
+          showToast('✓ 目前各拍攝模式範圍完全一致，無漏勾或落差區塊！（若有同仁漏勾模式，此處會以紫紅色高亮標示）', 'success');
+        }
+      });
+
+      document.getElementById('btnHelpDiscrepancy').addEventListener('click', function () {
+        openConfirmDialog({
+          tone: 'emerald',
+          title: '什麼是「模式落差區」？（防漏勾稽核工具）',
+          message: '當案件有多種拍攝模式（如 6 項），若有同仁上傳 KML 時「漏勾」或「漏傳」其中幾種模式（例如 70m 正射已登錄，但 30m 俯角 45° 忘了勾），開啟此開關後地圖會把「各模式進度不一致的區塊」用紫紅色高亮標出，點擊紫紅區塊即可一鍵補齊。若目前全部模式進度都一致（沒有漏勾），開啟時地圖不會出現紫紅區塊，代表資料完全正常！',
+          okText: '我知道了',
+          onConfirm: () => {}
+        });
+      });
+
+      document.getElementById('chkShowContour').addEventListener('change', function () {
+        if (this.checked) {
+          contourOverlayTile.addTo(map);
+          showToast('已疊加內政部國土測繪中心「等高線」圖層（放大至適當比例尺即可見等高線與標高）', 'info');
+        } else {
+          map.removeLayer(contourOverlayTile);
+        }
       });
 
       document.getElementById('selBasemap').addEventListener('change', function () {
-        if (this.value === 'imagery') {
-          map.removeLayer(streetTile);
-          imageryTile.addTo(map);
-        } else {
-          map.removeLayer(imageryTile);
-          streetTile.addTo(map);
+        const nextKey = this.value;
+        Object.keys(baseTileLayers).forEach(k => {
+          if (k !== nextKey) map.removeLayer(baseTileLayers[k]);
+        });
+        const targetLayer = baseTileLayers[nextKey] || imageryTile;
+        targetLayer.addTo(map);
+        if (document.getElementById('chkShowContour').checked) {
+          contourOverlayTile.addTo(map);
         }
       });
 
