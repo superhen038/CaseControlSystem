@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="測繪進度管制" />
-  <title>無人機測繪進度管制系統 v5.4 — © 2026 宮驍衛</title>
+  <title>無人機測繪進度管制系統 v5.5 — © 2026 宮驍衛</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3' opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3Cline x1='32' y1='6' x2='32' y2='16' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='58' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='6' y1='32' x2='16' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='48' y1='32' x2='58' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -344,7 +344,7 @@
         <div id="hdrDashboardTitle" class="min-w-0 hidden">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate flex items-center gap-1.5">
             <span>無人機測繪進度管制系統</span>
-            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.4</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.5</span>
           </h1>
           <p class="hidden sm:block text-[11px] text-slate-400 truncate">多案件管理・空域安全規劃 ｜ Copyright © 2026 宮驍衛 版權所有</p>
         </div>
@@ -354,7 +354,7 @@
           <div class="hidden xl:flex flex-col leading-tight border-l border-slate-700 pl-2.5 shrink-0">
             <span class="text-xs font-bold text-white flex items-center gap-1">
               <span>無人機測繪進度管制系統</span>
-              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.4</span>
+              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.5</span>
             </span>
             <span class="text-[10px] text-slate-400">Copyright © 2026 宮驍衛</span>
           </div>
@@ -757,7 +757,12 @@
                 <h2 id="matrixTitle" class="text-sm font-bold text-slate-900">分區 × 拍攝模式完成度</h2>
                 <p class="text-xs text-slate-500">點選任一模式名稱可在地圖上單獨檢視該層進度與缺口</p>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div id="matrixUnitToggle" class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold" title="切換矩陣表格顯示：百分比 / 完成面積 / 雙顯示">
+                  <button type="button" data-matrix-unit="pct" class="px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-sm transition">%</button>
+                  <button type="button" data-matrix-unit="area" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition">km²</button>
+                  <button type="button" data-matrix-unit="both" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition">雙顯示</button>
+                </div>
                 <button id="btnOpenAuditModal" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200 text-fuchsia-800 text-xs font-semibold transition">
                   <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
                   <span id="lblMatrixAuditBtn">勾稽檢查</span>
@@ -798,7 +803,13 @@
 
             <!-- Zone Area Breakdown Cards -->
             <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">各分區面積扣除與進度摘要</h3>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">各分區完成面積與進度摘要</h3>
+                <button id="btnCopyZoneReport" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-bold transition" title="一鍵複製各分區完成面積與進度文字，方便貼給主管回報">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  <span>複製回報文字</span>
+                </button>
+              </div>
               <div id="zoneSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </div>
           </div>
@@ -1203,10 +1214,10 @@
   <!-- Responsive Footer (Visible on Desktop, Tablet & Mobile) -->
   <footer class="block bg-white border-t border-slate-200 pt-2.5 pb-20 lg:pb-2.5 px-3 sm:px-4 text-center text-[11px] sm:text-xs text-slate-500">
     <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.4</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
+      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.5</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
       <button id="btnFooterForceReload" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-[11px] transition" title="清除瀏覽器快取並強制更新至最新版（不會刪除案件資料）">
         <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-        <span>強制更新版本 (v5.4)</span>
+        <span>強制更新版本 (v5.5)</span>
       </button>
     </div>
   </footer>
@@ -1838,7 +1849,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v5.4)</span>
+            <span>更新版本 (v5.5)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -2950,11 +2961,19 @@
         const modeCount = proj.modes.length;
         proj.zones.forEach(z => {
           const sumPct = proj.modes.reduce((sum, m) => sum + (zoneStats[z.id].layerPct[m.id] || 0), 0);
-          zoneStats[z.id].overallPct = modeCount > 0 ? (sumPct / modeCount) : 0;
+          const sumDone = proj.modes.reduce((sum, m) => sum + (zoneStats[z.id].layerDoneKm2[m.id] || 0), 0);
+          const overallPct = modeCount > 0 ? (sumPct / modeCount) : 0;
+          const doneEqKm2 = modeCount > 0 ? Math.min(zoneStats[z.id].effKm2, sumDone / modeCount) : 0;
+          const remEqKm2 = Math.max(0, zoneStats[z.id].effKm2 - doneEqKm2);
+          zoneStats[z.id].overallPct = overallPct;
+          zoneStats[z.id].doneEqKm2 = doneEqKm2;
+          zoneStats[z.id].remEqKm2 = remEqKm2;
         });
 
         const projectSumPct = proj.modes.reduce((sum, m) => sum + (layerStats[m.id].totalPct || 0), 0);
         const projectOverallPct = modeCount > 0 ? (projectSumPct / modeCount) : 0;
+        const projectDoneEqKm2 = (projectOverallPct / 100) * projectEffKm2;
+        const projectRemEqKm2 = Math.max(0, projectEffKm2 - projectDoneEqKm2);
 
         const auditGroups = computeAuditGroups(proj);
         const incompleteGroups = auditGroups.filter(g => g.isIncomplete);
@@ -3019,6 +3038,8 @@
           auditGroups, incompleteBlockCount,
           totalRawKm2: projectRawKm2,
           totalEffKm2: projectEffKm2,
+          projectDoneEqKm2,
+          projectRemEqKm2,
           projectOverallPct
         };
       }
@@ -3614,6 +3635,7 @@
                 <div>原始面積：<b>${zs.rawKm2.toFixed(3)} km²</b></div>
                 <div>排除面積：${zs.exclKm2.toFixed(3)} km²</div>
                 <div>有效應飛：<b>${zs.effKm2.toFixed(3)} km²</b></div>
+                <div>等效已完成：<b class="text-emerald-700">${(zs.doneEqKm2 || 0).toFixed(3)} km²</b>（剩餘 ${(zs.remEqKm2 || 0).toFixed(3)} km²）</div>
                 <div>綜合完成度：<b class="text-sky-600">${zs.overallPct.toFixed(1)}%</b></div>
                 ${buildPopupCoordFooterHtml(ev.latlng.lat, ev.latlng.lng)}
               </div>
@@ -6267,10 +6289,37 @@
         document.getElementById('mapStatusText').textContent = statusLabel;
       }
 
+      let matrixDisplayUnit = 'pct'; // 'pct' | 'area' | 'both'
+
+      function buildZoneSupervisorReportText(proj, comp) {
+        if (!proj || !comp) return '';
+        const lines = [];
+        lines.push(`【${proj.name}】各分區進度與完成面積回報（${todayStr()}）`);
+        lines.push(`■ 全案綜合進度：${comp.projectOverallPct.toFixed(1)}%｜已完成 ${(comp.projectDoneEqKm2 || 0).toFixed(2)} km² / 應飛 ${comp.totalEffKm2.toFixed(2)} km²（剩餘 ${(comp.projectRemEqKm2 || 0).toFixed(2)} km²）`);
+        if (proj.zones.length > 0) {
+          lines.push('■ 各分區明細：');
+          proj.zones.forEach(z => {
+            const zs = comp.zoneStats[z.id];
+            if (!zs) return;
+            const exclNote = zs.exclKm2 > 0.001 ? `，已扣不用飛 ${zs.exclKm2.toFixed(2)} km²` : '';
+            lines.push(`・${z.name}：${zs.overallPct.toFixed(1)}%｜已完成 ${(zs.doneEqKm2 || 0).toFixed(2)} km² / 應飛 ${zs.effKm2.toFixed(2)} km²（剩餘 ${(zs.remEqKm2 || 0).toFixed(2)} km²${exclNote}）`);
+          });
+        }
+        return lines.join('\n');
+      }
+
       function renderMatrixTab() {
         const proj = getActiveProject();
         if (!proj || !computed) return;
         document.getElementById('matrixTitle').textContent = `分區 × ${proj.modes.length} 種拍攝模式完成度`;
+
+        // Sync matrix display unit toggle buttons
+        document.querySelectorAll('[data-matrix-unit]').forEach(btn => {
+          const isAct = btn.getAttribute('data-matrix-unit') === matrixDisplayUnit;
+          btn.className = isAct
+            ? 'px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-sm transition'
+            : 'px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 transition';
+        });
 
         // Update Audit button & Discrepancy Alert Banner
         const incCnt = computed.incompleteBlockCount || 0;
@@ -6338,9 +6387,21 @@
                 </td>
                 ${proj.zones.map(z => {
                   const p = computed.zoneStats[z.id].layerPct[m.id] || 0;
-                  return `<td class="py-2 px-2 text-center ${pctCellClass(p)}">${p.toFixed(1)}%</td>`;
+                  const a = computed.zoneStats[z.id].layerDoneKm2[m.id] || 0;
+                  const cellHtml = matrixDisplayUnit === 'area'
+                    ? `${a.toFixed(2)}<span class="text-[10px] opacity-70 ml-0.5">km²</span>`
+                    : (matrixDisplayUnit === 'both'
+                        ? `<div>${p.toFixed(1)}%</div><div class="text-[10px] font-mono opacity-75">${a.toFixed(2)} km²</div>`
+                        : `${p.toFixed(1)}%`);
+                  return `<td class="py-2 px-2 text-center ${pctCellClass(p)}" title="${escapeXml(z.name)}・${escapeXml(m.name)}：已完成 ${a.toFixed(3)} km²（${p.toFixed(1)}%）">${cellHtml}</td>`;
                 }).join('')}
-                <td class="py-2 px-2 text-right font-bold text-slate-900">${ls ? ls.totalPct.toFixed(1) : '0.0'}%</td>
+                <td class="py-2 px-2 text-right font-bold text-slate-900">${
+                  matrixDisplayUnit === 'area'
+                    ? `${ls ? ls.doneKm2.toFixed(2) : '0.00'} <span class="text-[10px] font-normal text-slate-500">km²</span>`
+                    : (matrixDisplayUnit === 'both'
+                        ? `<div>${ls ? ls.totalPct.toFixed(1) : '0.0'}%</div><div class="text-[10px] font-mono font-normal text-slate-500">${ls ? ls.doneKm2.toFixed(2) : '0.00'} km²</div>`
+                        : `${ls ? ls.totalPct.toFixed(1) : '0.0'}%`)
+                }</td>
               </tr>`;
             }).join('');
             return gHeader + rows;
@@ -6349,9 +6410,14 @@
 
         const tfoot = document.getElementById('matrixTableFoot');
         tfoot.innerHTML = `<tr>
-          <td class="py-2.5 px-2.5">各區綜合完成度</td>
-          ${proj.zones.map(z => `<td class="py-2.5 px-2 text-center text-sky-700">${computed.zoneStats[z.id].overallPct.toFixed(1)}%</td>`).join('')}
-          <td class="py-2.5 px-2 text-right text-sky-700">${computed.projectOverallPct.toFixed(1)}%</td>
+          <td class="py-2 px-2.5">各區綜合完成度</td>
+          ${proj.zones.map(z => `<td class="py-2 px-2 text-center text-sky-700">${computed.zoneStats[z.id].overallPct.toFixed(1)}%</td>`).join('')}
+          <td class="py-2 px-2 text-right text-sky-700">${computed.projectOverallPct.toFixed(1)}%</td>
+        </tr>
+        <tr class="bg-emerald-50/70 border-t border-slate-200">
+          <td class="py-2 px-2.5 text-emerald-900">各區已完成面積</td>
+          ${proj.zones.map(z => `<td class="py-2 px-2 text-center font-mono text-emerald-700 whitespace-nowrap">${(computed.zoneStats[z.id].doneEqKm2 || 0).toFixed(2)} <span class="text-[10px] font-normal">km²</span></td>`).join('')}
+          <td class="py-2 px-2 text-right font-mono text-emerald-800 whitespace-nowrap">${(computed.projectDoneEqKm2 || 0).toFixed(2)} <span class="text-[10px] font-normal">km²</span></td>
         </tr>`;
 
         const grid = document.getElementById('zoneSummaryGrid');
@@ -6360,6 +6426,8 @@
         } else {
           grid.innerHTML = proj.zones.map(z => {
             const zs = computed.zoneStats[z.id];
+            const doneA = zs.doneEqKm2 || 0;
+            const remA = zs.remEqKm2 || 0;
             return `<div class="rounded-xl border border-slate-200 p-3 bg-slate-50/60 hover:border-sky-300 transition">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -6370,14 +6438,41 @@
               <div class="mt-1.5 h-1.5 bg-slate-200 rounded-full overflow-hidden">
                 <div class="h-full rounded-full" style="width:${Math.min(100, zs.overallPct).toFixed(1)}%; background:${z.color}"></div>
               </div>
-              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+              <div class="mt-2 flex items-center justify-between text-[11px] font-semibold">
+                <span class="text-emerald-700">已完成 ${doneA.toFixed(2)} km²</span>
+                <span class="text-amber-700">待飛 ${remA.toFixed(2)} km²</span>
+              </div>
+              <div class="mt-1 flex items-center justify-between text-[10.5px] text-slate-500">
                 <span>應飛 ${zs.effKm2.toFixed(2)} km²</span>
-                <span>${zs.exclKm2 > 0.001 ? `扣 ${zs.exclKm2.toFixed(2)}` : '無扣除'}</span>
+                <span>${zs.exclKm2 > 0.001 ? `已扣不用飛 ${zs.exclKm2.toFixed(2)} km²` : '無扣除'}</span>
               </div>
             </div>`;
           }).join('');
         }
       }
+
+      document.getElementById('matrixUnitToggle').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-matrix-unit]');
+        if (!btn) return;
+        const unit = btn.getAttribute('data-matrix-unit');
+        if (unit === 'pct' || unit === 'area' || unit === 'both') {
+          matrixDisplayUnit = unit;
+          renderMatrixTab();
+        }
+      });
+
+      document.getElementById('btnCopyZoneReport').addEventListener('click', function () {
+        const proj = getActiveProject();
+        if (!proj || !computed) return;
+        const reportTxt = buildZoneSupervisorReportText(proj, computed);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(reportTxt)
+            .then(() => showToast('已複製各分區完成面積與進度回報文字，可直接貼給主管！', 'success'))
+            .catch(() => fallbackCopyCoord(reportTxt, '已複製各分區完成面積回報文字！'));
+        } else {
+          fallbackCopyCoord(reportTxt, '已複製各分區完成面積回報文字！');
+        }
+      });
 
       function renderFlightsTab() {
         const proj = getActiveProject();
