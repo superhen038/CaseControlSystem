@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="測繪進度管制" />
-  <title>無人機測繪進度管制系統 v5.16 — © 2026 宮驍衛</title>
+  <title>無人機測繪進度管制系統 v5.17 — © 2026 宮驍衛</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3' opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3Cline x1='32' y1='6' x2='32' y2='16' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='58' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='6' y1='32' x2='16' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='48' y1='32' x2='58' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -385,7 +385,7 @@
         <div id="hdrDashboardTitle" class="min-w-0 hidden">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate flex items-center gap-1.5">
             <span>無人機測繪進度管制系統</span>
-            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.16</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0">v5.17</span>
           </h1>
           <p class="hidden sm:block text-[11px] text-slate-400 truncate">多案件管理・空域安全規劃 ｜ Copyright © 2026 宮驍衛 版權所有</p>
         </div>
@@ -395,7 +395,7 @@
           <div class="hidden xl:flex flex-col leading-tight border-l border-slate-700 pl-2.5 shrink-0">
             <span class="text-xs font-bold text-white flex items-center gap-1">
               <span>無人機測繪進度管制系統</span>
-              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.16</span>
+              <span class="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">v5.17</span>
             </span>
             <span class="text-[10px] text-slate-400">Copyright © 2026 宮驍衛</span>
           </div>
@@ -1361,10 +1361,10 @@
   <!-- Responsive Footer (Visible on Desktop, Tablet & Mobile) -->
   <footer class="block bg-white border-t border-slate-200 pt-2.5 pb-20 lg:pb-2.5 px-3 sm:px-4 text-center text-[11px] sm:text-xs text-slate-500">
     <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.16</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
+      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.17</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
       <button id="btnFooterForceReload" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-[11px] transition" title="清除瀏覽器快取並強制更新至最新版（不會刪除案件資料）">
         <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-        <span>強制更新版本 (v5.16)</span>
+        <span>強制更新版本 (v5.17)</span>
       </button>
     </div>
   </footer>
@@ -1996,7 +1996,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v5.16)</span>
+            <span>更新版本 (v5.17)</span>
           </button>
         </div>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalBackup">完成</button>
@@ -3790,7 +3790,7 @@
             style: { color: '#facc15', weight: 4, fillOpacity: 0.03, fillColor: '#facc15' }
           });
           mLayer.on('click', function (ev) {
-            if (drawMode || isHideLayersMode) return;
+            if (drawMode || circleTool.active || obstaclePlaceMode || isHideLayersMode) return;
             lastPolygonPopupAt = Date.now();
             updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
             const html = `
@@ -3860,7 +3860,7 @@
             }
           });
           gj.on('click', function (ev) {
-            if (drawMode) return;
+            if (drawMode || circleTool.active || obstaclePlaceMode) return;
             lastPolygonPopupAt = Date.now();
             updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
             const clickPt = [ev.latlng.lng, ev.latlng.lat];
@@ -3890,11 +3890,7 @@
                 </button>`
               : '';
 
-            // Compute clicked KML area, same-day total area, and supervisor-required zone breakdown format
-            const cleanFlightLabel = (f) => {
-              const raw = String(f.note || f.pilot || f.date || 'KML').trim();
-              return raw.replace(/\.(kmz|kml)$/i, '').replace(/\s*\[勾稽補齊\]\s*/g, '').trim() || f.date || 'KML';
-            };
+            // Compute clicked KML area and same-day total area
             const effAreaInTarget = (feat, targetEff, targetRaw) => {
               if (!feat) return 0;
               if (targetEff && hasTurf()) {
@@ -3917,29 +3913,6 @@
               : 0;
             const hitRawKm2 = primaryFeat ? areaKm2(primaryFeat) : 0;
             const hitEffKm2 = primaryFeat ? effAreaInTarget(primaryFeat, computed.allEffUnion, proj.masterBoundary) : 0;
-
-            // Build supervisor format per zone: "B2: 已拍/總面積；B3: 已拍/總面積 (B區全區: 累計/總面積)"
-            const supervisorLines = [];
-            const zonesToCheck = hitZone
-              ? [hitZone, ...proj.zones.filter(z => z.id !== hitZone.id)]
-              : proj.zones.slice();
-            zonesToCheck.forEach(z => {
-              const zs = computed.zoneStats[z.id];
-              if (!zs || !zs.effKm2 || zs.effKm2 <= 0) return;
-              const zLabel = z.name.replace(/\s+/g, '');
-              const segParts = [];
-              dayFlights.forEach(f => {
-                const segA = effAreaInTarget(f.feature, zs.effFeat, zs.rawFeat);
-                if (segA >= 0.0005) {
-                  segParts.push(`${cleanFlightLabel(f)}: ${segA.toFixed(2)}/${zs.effKm2.toFixed(2)}`);
-                }
-              });
-              if (segParts.length > 0) {
-                const cumDone = zs.layerDoneKm2[m.id] || 0;
-                supervisorLines.push(`${segParts.join('；')} (${zLabel}全區: ${cumDone.toFixed(2)}/${zs.effKm2.toFixed(2)} km²)`);
-              }
-            });
-            const supervisorText = supervisorLines.join('\n');
 
             const hitZs = hitZone ? computed.zoneStats[hitZone.id] : null;
             // Highlight & measure ONLY the single clicked KML inside the clicked zone (do not light up other KMLs from the same day!)
@@ -4027,7 +4000,7 @@
               style: { color: '#f59e0b', weight: 2.5, dashArray: '6, 5', fillColor: '#fbbf24', fillOpacity: 0.25 }
             });
             gjGap.on('click', function (ev) {
-              if (drawMode) return;
+              if (drawMode || circleTool.active || obstaclePlaceMode) return;
               lastPolygonPopupAt = Date.now();
               updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
               const html = `
@@ -4053,7 +4026,7 @@
               style: { color: '#c026d3', weight: 2.8, dashArray: '6, 4', fillColor: '#e879f9', fillOpacity: 0.45 }
             });
             gjDisc.on('click', function (ev) {
-              if (drawMode) return;
+              if (drawMode || circleTool.active || obstaclePlaceMode) return;
               lastPolygonPopupAt = Date.now();
               updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
               const clickPt = [ev.latlng.lng, ev.latlng.lat];
@@ -4102,7 +4075,7 @@
             }
           });
           gjNfz.on('click', function (ev) {
-            if (drawMode || isHideLayersMode) return;
+            if (drawMode || circleTool.active || obstaclePlaceMode || isHideLayersMode) return;
             lastPolygonPopupAt = Date.now();
             updateClickedCoordState(ev.latlng.lat, ev.latlng.lng);
             const html = `
@@ -5903,20 +5876,10 @@
       document.addEventListener('click', function (e) {
         const btnCopyDec = e.target.closest('[data-copy-coord]');
         const btnCopyDms = e.target.closest('[data-copy-dms]');
-        const btnCopySup = e.target.closest('[data-copy-supervisor-fmt]');
         if (btnCopyDec) {
           copyCoordinateText(btnCopyDec.getAttribute('data-copy-coord'), '十進位座標');
         } else if (btnCopyDms) {
           copyCoordinateText(btnCopyDms.getAttribute('data-copy-dms'), '度分秒座標');
-        } else if (btnCopySup) {
-          const txt = btnCopySup.getAttribute('data-copy-supervisor-fmt') || '';
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt)
-              .then(() => showToast('已複製主管面積註記格式！', 'success'))
-              .catch(() => fallbackCopyCoord(txt, '已複製主管面積註記格式！'));
-          } else {
-            fallbackCopyCoord(txt, '已複製主管面積註記格式！');
-          }
         }
       });
 
@@ -6273,6 +6236,7 @@
 
       function openProjectWorkspace(projectId, fitMap, skipCloudPush) {
         stopDrawMode();
+        stopSafetyTools();
         closeZoneBriefingCard();
         clearClickedCoordPin();
         map.closePopup();
@@ -6303,7 +6267,8 @@
       // ==========================================
       // 10.5 Universal Project Undo History (Ctrl+Z / 回復上一動)
       // ==========================================
-      const MAX_UNDO_STEPS = 25;
+      const MAX_UNDO_STEPS = 15;
+      const MAX_UNDO_CHARS = 12 * 1024 * 1024; // 12 MB cap for smooth iOS/iPad Safari memory usage
       let undoStack = [];
       let lastCommittedSnapshot = null;
       let isRestoringUndo = false;
@@ -6344,7 +6309,12 @@
         }
         if (curJson !== lastCommittedSnapshot.json) {
           undoStack.push(lastCommittedSnapshot);
-          if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+          while (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+          let totalChars = undoStack.reduce((s, item) => s + (item.json ? item.json.length : 0), 0);
+          while (undoStack.length > 1 && totalChars > MAX_UNDO_CHARS) {
+            const removed = undoStack.shift();
+            totalChars -= (removed && removed.json ? removed.json.length : 0);
+          }
           lastCommittedSnapshot = { projId: proj.id, json: curJson };
           updateUndoButtonUI();
         }
@@ -7057,6 +7027,19 @@
         }).join('');
       }
 
+      function refreshMapViewOnly() {
+        const proj = getActiveProject();
+        if (!proj || !computed) {
+          refreshWorkspace(true);
+          return;
+        }
+        saveWorkspace(true);
+        renderMapFilterBar();
+        renderMap();
+        renderMatrixTab();
+        if (window.lucide) lucide.createIcons();
+      }
+
       function refreshWorkspace(skipCloudPush) {
         const proj = getActiveProject();
         if (!proj) {
@@ -7338,9 +7321,14 @@
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-          const modal = document.getElementById('modalZoneBriefing');
-          if (modal && !modal.classList.contains('hidden')) {
+          const brief = document.getElementById('modalZoneBriefing');
+          if (brief && !brief.classList.contains('hidden')) {
             closeZoneBriefingCard();
+            return;
+          }
+          const openModals = Array.from(document.querySelectorAll('.fixed[id^="modal"]')).filter(m => !m.classList.contains('hidden'));
+          if (openModals.length > 0) {
+            closeModal(openModals[openModals.length - 1].id);
           }
         }
       });
@@ -7768,7 +7756,7 @@
         if (fltSel && proj.activeMapLayer !== 'none') fltSel.value = proj.activeMapLayer;
         if (proj.activeMapLayer === 'none') closeZoneBriefingCard();
         map.closePopup();
-        refreshWorkspace();
+        refreshMapViewOnly();
       });
 
       // Matrix Row Click -> Focus Layer
@@ -7778,7 +7766,7 @@
         if (!btn || !proj) return;
         const lid = btn.getAttribute('data-layer-pick');
         proj.activeMapLayer = (proj.activeMapLayer === lid) ? 'all' : lid;
-        refreshWorkspace();
+        refreshMapViewOnly();
         if (isMobileViewport()) setMobileTab('map');
       });
 
@@ -7786,14 +7774,14 @@
         const proj = getActiveProject();
         if (!proj) return;
         proj.showGapOverlay = this.checked;
-        refreshWorkspace();
+        refreshMapViewOnly();
       });
 
       document.getElementById('chkShowDiscrepancy').addEventListener('change', function () {
         const proj = getActiveProject();
         if (!proj) return;
         proj.showDiscrepancyOverlay = this.checked;
-        refreshWorkspace();
+        refreshMapViewOnly();
         if (this.checked && computed && (computed.discrepancyKm2 || 0) < 0.0001) {
           showToast('✓ 目前各拍攝模式範圍完全一致，無漏勾或落差區塊！（若有同仁漏勾模式，此處會以紫紅色高亮標示）', 'success');
         }
@@ -9794,7 +9782,17 @@
         openModal('modalCloudConflict');
       }
 
+      let isCloudPushing = false;
+      let pendingCloudPushRetry = null;
+
       async function cloudPushNow(silent, forceOverwrite) {
+        if (isCloudPushing) {
+          pendingCloudPushRetry = {
+            silent: Boolean(silent && (!pendingCloudPushRetry || pendingCloudPushRetry.silent)),
+            forceOverwrite: Boolean(forceOverwrite || (pendingCloudPushRetry && pendingCloudPushRetry.forceOverwrite))
+          };
+          return false;
+        }
         const url = (document.getElementById('inpGasUrl').value || cloudConfig.url || '').trim();
         if (!url || !url.startsWith('https://script.google.com/')) {
           if (!silent) showToast('請先輸入有效的 Google Apps Script 網址（https://script.google.com/...）', 'error');
@@ -9804,6 +9802,7 @@
           if (!silent) showToast('目前雲端空間內有 0 個案件，已暫停上傳以免清空雲端！請先按「從雲端拉取最新」或「從單機空間匯入全部案件」。', 'error');
           return false;
         }
+        isCloudPushing = true;
         cloudConfig.url = url;
         if (appMode !== 'cloud') {
           appMode = 'cloud';
@@ -9811,28 +9810,28 @@
         }
         saveModeAndCloudConfig();
 
-        // Layer 1 Anti-Overwrite check before first write in session
-        if (!forceOverwrite && cloudConfig.syncedVersion === null) {
-          updateCloudStatusUI('syncing', '上傳前檢查雲端既有資料...');
-          try {
-            const sep = url.includes('?') ? '&' : '?';
-            const checkResp = await fetch(url + sep + 'action=load&t=' + Date.now(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
-            if (checkResp.ok) {
-              const checkJson = await safeParseJsonResponse(checkResp);
-              const existingCloudWs = parseCloudPayloadToWorkspace(checkJson);
-              if (existingCloudWs && existingCloudWs.projects.length > 0) {
-                updateCloudStatusUI('error', '偵測到雲端已有資料，已暫停覆寫');
-                showCloudConflictModal(existingCloudWs, checkJson.version || 1, checkJson.updatedAt || '');
-                return false;
-              } else {
-                cloudConfig.syncedVersion = typeof checkJson.version === 'number' ? checkJson.version : 0;
-              }
-            }
-          } catch (e) {}
-        }
-
-        updateCloudStatusUI('syncing', '正在上傳全部案件至 Google Sheets...');
         try {
+          // Layer 1 Anti-Overwrite check before first write in session
+          if (!forceOverwrite && cloudConfig.syncedVersion === null) {
+            updateCloudStatusUI('syncing', '上傳前檢查雲端既有資料...');
+            try {
+              const sep = url.includes('?') ? '&' : '?';
+              const checkResp = await fetch(url + sep + 'action=load&t=' + Date.now(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
+              if (checkResp.ok) {
+                const checkJson = await safeParseJsonResponse(checkResp);
+                const existingCloudWs = parseCloudPayloadToWorkspace(checkJson);
+                if (existingCloudWs && existingCloudWs.projects.length > 0) {
+                  updateCloudStatusUI('error', '偵測到雲端已有資料，已暫停覆寫');
+                  showCloudConflictModal(existingCloudWs, checkJson.version || 1, checkJson.updatedAt || '');
+                  return false;
+                } else {
+                  cloudConfig.syncedVersion = typeof checkJson.version === 'number' ? checkJson.version : 0;
+                }
+              }
+            } catch (e) {}
+          }
+
+          updateCloudStatusUI('syncing', '正在上傳全部案件至 Google Sheets...');
           const payload = buildCloudWorkspacePayload();
           const resp = await fetch(url, {
             method: 'POST',
@@ -9869,6 +9868,13 @@
           updateCloudStatusUI('error', '上傳失敗：' + err.message);
           if (!silent) showToast('雲端上傳失敗：' + err.message, 'error');
           return false;
+        } finally {
+          isCloudPushing = false;
+          if (pendingCloudPushRetry) {
+            const next = pendingCloudPushRetry;
+            pendingCloudPushRetry = null;
+            setTimeout(() => cloudPushNow(next.silent, next.forceOverwrite), 250);
+          }
         }
       }
 

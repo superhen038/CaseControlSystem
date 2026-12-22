@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uav-survey-pwa-v5-16';
+const CACHE_NAME = 'uav-survey-pwa-v5-17';
 const APP_SHELL = [
   './',
   './index.html',
@@ -64,8 +64,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((resp) => {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          if (resp && (resp.ok || resp.type === 'opaque')) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          }
           return resp;
         })
         .catch(() => caches.match(req))
