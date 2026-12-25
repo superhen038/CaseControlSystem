@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="測繪進度管制" />
-  <title>無人機測繪進度管制系統 v5.18 — © 2026 宮驍衛</title>
+  <title>無人機測繪進度管制系統 v5.19 — © 2026 宮驍衛</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3' opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3Cline x1='32' y1='6' x2='32' y2='16' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='58' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='6' y1='32' x2='16' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='48' y1='32' x2='58' y2='32' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -385,7 +385,7 @@
         <div id="hdrDashboardTitle" class="min-w-0 hidden">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate flex items-center gap-1.5">
             <span>無人機測繪進度管制系統</span>
-            <button id="btnDashChangelog" type="button" title="點擊查看版本更新紀錄" class="px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0 transition cursor-pointer">v5.18</button>
+            <button id="btnDashChangelog" type="button" title="點擊查看版本更新紀錄" class="px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold shrink-0 transition cursor-pointer">v5.19</button>
           </h1>
           <p class="hidden sm:block text-[11px] text-slate-400 truncate">多案件管理・空域安全規劃 ｜ Copyright © 2026 宮驍衛 版權所有</p>
         </div>
@@ -395,7 +395,7 @@
           <div class="hidden xl:flex flex-col leading-tight border-l border-slate-700 pl-2.5 shrink-0">
             <span class="text-xs font-bold text-white flex items-center gap-1">
               <span>無人機測繪進度管制系統</span>
-              <button id="btnHeaderChangelog" type="button" title="點擊查看版本更新紀錄" class="px-1 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 text-[10px] font-mono transition cursor-pointer">v5.18</button>
+              <button id="btnHeaderChangelog" type="button" title="點擊查看版本更新紀錄" class="px-1 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 text-[10px] font-mono transition cursor-pointer">v5.19</button>
             </span>
             <span class="text-[10px] text-slate-400">Copyright © 2026 宮驍衛</span>
           </div>
@@ -1363,14 +1363,14 @@
   <!-- Responsive Footer (Visible on Desktop, Tablet & Mobile) -->
   <footer class="block bg-white border-t border-slate-200 pt-2.5 pb-20 lg:pb-2.5 px-3 sm:px-4 text-center text-[11px] sm:text-xs text-slate-500">
     <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.18</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
+      <span>無人機測繪進度管制系統 <b class="text-slate-700">v5.19</b> ｜ Copyright © 2026 宮驍衛 版權所有</span>
       <button id="btnFooterChangelog" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-[11px] transition" title="查看各版本更新項目與說明">
         <i data-lucide="history" class="w-3 h-3 text-slate-600"></i>
         <span>更新內容</span>
       </button>
       <button id="btnFooterForceReload" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-[11px] transition" title="清除瀏覽器快取並強制更新至最新版（不會刪除案件資料）">
         <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-        <span>強制更新版本 (v5.18)</span>
+        <span>強制更新版本 (v5.19)</span>
       </button>
     </div>
   </footer>
@@ -1582,6 +1582,24 @@
             <div id="gapPreviewPct" class="text-lg font-bold text-amber-700">0.0%</div>
           </div>
         </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="selGapFormat">匯出格式</label>
+            <select id="selGapFormat" class="w-full text-xs font-semibold rounded-lg border border-slate-300 px-2.5 py-2 bg-white text-slate-800">
+              <option value="dji" selected>DJI 專用 KML（M3E / M4E / Pilot 2 通用：自動拆塊・去碎屑・去內洞）</option>
+              <option value="standard">標準 Google Earth KML（保留原始多區塊與挖洞）</option>
+            </select>
+          </div>
+          <div id="wrapGapDjiOptions" class="space-y-1.5">
+            <label class="block text-[11px] font-semibold text-emerald-800" for="selGapDjiHoleMode">遇「不用飛區挖洞」時處理方式（DJI 不支援內洞語法）：</label>
+            <select id="selGapDjiHoleMode" class="w-full text-xs rounded-lg border border-emerald-300 px-2.5 py-1.5 bg-white text-slate-700">
+              <option value="slit" selected>單線切縫繞開不用飛區（轉無洞單一多邊形，推薦）</option>
+              <option value="strip">僅保留外框（移除內洞，最精簡相容）</option>
+            </select>
+            <div id="gapDjiPreviewHint" class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 leading-snug"></div>
+          </div>
+        </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
@@ -1724,7 +1742,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
           <i data-lucide="globe" class="w-5 h-5 text-sky-600"></i>
-          <span>自訂匯出整合 KMZ（Google Earth）</span>
+          <span>自訂匯出（Google Earth KMZ ／ DJI 專用 KML）</span>
         </h3>
         <button type="button" class="modal-close p-1 rounded-lg hover:bg-slate-200 text-slate-500" data-target="modalExportKmz">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1806,13 +1824,31 @@
             <span id="lblKmzObstaclesInfo" class="text-[11px] text-slate-500"></span>
           </label>
         </div>
+        <div class="rounded-xl border border-emerald-200 p-3 space-y-2 bg-emerald-50/70">
+          <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>DJI 專用 KML 匯出設定（M3E / M4E / Pilot 2 通用，點下方綠色按鈕使用）</span>
+          </div>
+          <p class="text-[11px] text-emerald-800 leading-relaxed">DJI 遙控器僅接受極簡純 <b>.kml</b>（不可用 Google Earth 的 doc.kml KMZ）。系統會自動移除資料夾與樣式、濾除 &lt;50 m² 碎屑，並將多個區塊拆成獨立 KML 檔（2 份以上自動打包為 ZIP）。</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-[11px] font-semibold text-emerald-900 shrink-0" for="selKmzDjiHoleMode">多邊形內洞處理：</label>
+            <select id="selKmzDjiHoleMode" class="flex-1 min-w-[200px] text-[11px] rounded-lg border border-emerald-300 px-2 py-1 bg-white text-slate-700">
+              <option value="slit" selected>單線切縫繞開內洞（轉無洞單一多邊形，推薦）</option>
+              <option value="strip">僅保留外框（移除內洞，最精簡）</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
-        <button type="button" class="modal-close px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200" data-target="modalExportKmz">取消</button>
-        <button id="btnConfirmExportKmz" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white inline-flex items-center gap-1.5 shadow-sm">
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" class="modal-close px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200" data-target="modalExportKmz">取消</button>
+        <button id="btnConfirmExportDjiKml" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1.5 shadow-sm" title="輸出 DJI M3E / M4E / Pilot 2 可直接匯入的極簡純 KML（多區塊自動拆檔打包 ZIP）">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>下載 DJI 專用 KML</span>
+        </button>
+        <button id="btnConfirmExportKmz" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white inline-flex items-center gap-1.5 shadow-sm">
           <i data-lucide="download" class="w-4 h-4"></i>
-          <span>確認下載整合 KMZ</span>
+          <span>下載 Google Earth KMZ</span>
         </button>
       </div>
     </div>
@@ -2002,7 +2038,7 @@
           <button id="btnClearGasUrl" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600">清除雲端網址</button>
           <button id="btnForceReloadApp" type="button" class="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1" title="清除瀏覽器網頁快取並重新載入最新版（不會刪除您的案件資料）">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>更新版本 (v5.18)</span>
+            <span>更新版本 (v5.19)</span>
           </button>
           <button id="btnBackupChangelog" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1" title="查看各版本更新項目">
             <i data-lucide="history" class="w-3 h-3"></i>
@@ -2021,7 +2057,7 @@
         <div class="flex items-center gap-2">
           <i data-lucide="history" class="w-4 h-4 text-sky-600"></i>
           <h3 class="text-sm font-bold text-slate-900">版本更新紀錄</h3>
-          <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[11px] font-mono font-bold">v5.18</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[11px] font-mono font-bold">v5.19</span>
         </div>
         <button type="button" class="modal-close p-1 rounded-lg hover:bg-slate-200 text-slate-500" data-target="modalChangelog" aria-label="關閉">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -2030,10 +2066,19 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs text-slate-700 leading-relaxed">
         <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-sky-900 text-sm">v5.18 — 台灣官方正射影像底圖 ＆ 更新紀錄</span>
+            <span class="font-bold text-sky-900 text-sm">v5.19 — DJI 專用 KML 匯出（M3E / M4E / Pilot 2 通用）</span>
             <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold">目前版本</span>
           </div>
           <ul class="list-disc pl-4 space-y-1 text-slate-700">
+            <li><b>待飛缺口</b>與<b>自訂匯出</b>視窗新增 <b>DJI 專用 KML 匯出模式</b>（適用 M3E / M4E / DJI Pilot 2）：輸出極簡扁平純 <code>.kml</code>（無 <code>&lt;Folder&gt;</code>、無多餘樣式、檔名過濾特殊符號），避免誤用 Google Earth 式 KMZ 導致遙控器拒讀。</li>
+            <li>自動濾除小於 50 m² 的 GIS 運算碎屑多邊形，並自動將 <code>&lt;MultiGeometry&gt;</code> 多區塊拆解成各自獨立的單一多邊形 KML（2 份以上自動打包為 <code>.zip</code>）。</li>
+            <li>提供「<b>單線切縫繞開不用飛區</b>（轉無洞單一多邊形）」與「<b>僅保留外框</b>」兩種內洞處理方式，徹底解決 DJI 不支援 <code>&lt;innerBoundaryIs&gt;</code> 挖洞語法的問題。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5">
+          <div class="font-bold text-slate-900">v5.18 — 台灣官方正射影像底圖 ＆ 更新紀錄</div>
+          <ul class="list-disc pl-4 space-y-1 text-slate-600">
             <li>新增內政部國土測繪中心<b>「臺灣正射混合圖 (含中文路名與地標)」</b>（預設底圖）及<b>「臺灣正射影像 (高清航拍)」</b>，免 API Key、支援離線快取並與等高線完美對位。</li>
             <li>新增<b>「版本更新紀錄」</b>視窗，可從上方版本標籤、頁尾或備份中心隨時查看歷次更新項目。</li>
           </ul>
@@ -2078,7 +2123,7 @@
       <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
         <button id="btnChangelogForceReload" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-semibold transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>強制更新版本 (v5.18)</span>
+          <span>強制更新版本 (v5.19)</span>
         </button>
         <button type="button" class="modal-close px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-target="modalChangelog">關閉</button>
       </div>
@@ -3533,6 +3578,300 @@
 
       function sanitizeFilename(name) {
         return String(name || 'project').replace(/[\\/:*?"<>|]/g, '_').slice(0, 50);
+      }
+
+      // ==========================================
+      // 7b. DJI Compatible KML Engine (M3E / M4E / Pilot 2)
+      // ==========================================
+      function sanitizeDjiFilename(name) {
+        return String(name || 'dji_boundary')
+          .replace(/[\\/:*?"<>|｜°\s]+/g, '_')
+          .replace(/_+/g, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 48) || 'dji_boundary';
+      }
+
+      function cleanLinearRing(ring) {
+        if (!Array.isArray(ring) || ring.length < 3) return null;
+        const pts = [];
+        for (let i = 0; i < ring.length; i++) {
+          const c = ring[i];
+          if (!Array.isArray(c) || c.length < 2) continue;
+          const lon = Number(c[0]), lat = Number(c[1]);
+          if (!isFinite(lon) || !isFinite(lat)) continue;
+          if (pts.length > 0) {
+            const prev = pts[pts.length - 1];
+            if (Math.abs(lon - prev[0]) < 1e-8 && Math.abs(lat - prev[1]) < 1e-8) continue;
+          }
+          pts.push([lon, lat]);
+        }
+        if (pts.length < 3) return null;
+        const first = pts[0], last = pts[pts.length - 1];
+        if (Math.abs(first[0] - last[0]) > 1e-8 || Math.abs(first[1] - last[1]) > 1e-8) {
+          pts.push([first[0], first[1]]);
+        } else {
+          pts[pts.length - 1] = [first[0], first[1]];
+        }
+        return pts.length >= 4 ? pts : null;
+      }
+
+      function ringSignedAreaDeg2(ring) {
+        let a = 0;
+        for (let i = 0; i < ring.length - 1; i++) {
+          a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+        }
+        return a / 2;
+      }
+
+      function djiRingAreaM2(ring) {
+        if (!ring || ring.length < 4) return 0;
+        let latSum = 0;
+        const n = ring.length - 1;
+        for (let i = 0; i < n; i++) latSum += ring[i][1];
+        const lat0 = (latSum / n) * Math.PI / 180;
+        const mx = 111320 * Math.cos(lat0), my = 110540;
+        let a = 0;
+        for (let i = 0; i < n; i++) {
+          a += (ring[i][0] * mx) * (ring[i + 1][1] * my) - (ring[i + 1][0] * mx) * (ring[i][1] * my);
+        }
+        return Math.abs(a) / 2;
+      }
+
+      function ensureRingWinding(ring, wantCcw) {
+        const out = ring.map(p => [p[0], p[1]]);
+        const sa = ringSignedAreaDeg2(out);
+        if ((wantCcw && sa < 0) || (!wantCcw && sa > 0)) out.reverse();
+        return out;
+      }
+
+      function djiSegCcw(A, B, C) {
+        return (C[1] - A[1]) * (B[0] - A[0]) > (B[1] - A[1]) * (C[0] - A[0]);
+      }
+
+      function djiSegIntersects(A, B, C, D) {
+        const same = (p, q) => Math.abs(p[0] - q[0]) < 1e-10 && Math.abs(p[1] - q[1]) < 1e-10;
+        if (same(A, C) || same(A, D) || same(B, C) || same(B, D)) return false;
+        return djiSegCcw(A, C, D) !== djiSegCcw(B, C, D) && djiSegCcw(A, B, C) !== djiSegCcw(A, B, D);
+      }
+
+      function countRingSelfIntersections(ring) {
+        if (!ring || ring.length < 5) return 0;
+        const n = ring.length - 1;
+        let hits = 0;
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 2; j < n; j++) {
+            if (i === 0 && j === n - 1) continue;
+            if (djiSegIntersects(ring[i], ring[i + 1], ring[j], ring[j + 1])) hits++;
+          }
+        }
+        return hits;
+      }
+
+      function djiProjectPointToSeg(px, py, ax, ay, bx, by, cosLat) {
+        const dx = (bx - ax) * cosLat, dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        if (len2 < 1e-18) {
+          const ddx = (px - ax) * cosLat, ddy = py - ay;
+          return { t: 0, x: ax, y: ay, dist2: ddx * ddx + ddy * ddy };
+        }
+        let t = (((px - ax) * cosLat) * dx + (py - ay) * dy) / len2;
+        if (t < 0) t = 0; else if (t > 1) t = 1;
+        const x = ax + t * (bx - ax), y = ay + t * (by - ay);
+        const ddx = (px - x) * cosLat, ddy = py - y;
+        return { t, x, y, dist2: ddx * ddx + ddy * ddy };
+      }
+
+      function djiPtDistM(a, b, cosLat) {
+        return Math.hypot((b[0] - a[0]) * 111320 * cosLat, (b[1] - a[1]) * 110540);
+      }
+
+      function djiMinDistHoleToOuter(outerRing, holeRing) {
+        const cosLat = Math.cos(holeRing[0][1] * Math.PI / 180);
+        const oN = outerRing.length - 1, hN = holeRing.length - 1;
+        let best = { dist2: Infinity, hIdx: 0, oIdx: 0, oPt: outerRing[0], t: 0 };
+        for (let hi = 0; hi < hN; hi++) {
+          for (let oi = 0; oi < oN; oi++) {
+            const pr = djiProjectPointToSeg(
+              holeRing[hi][0], holeRing[hi][1],
+              outerRing[oi][0], outerRing[oi][1],
+              outerRing[oi + 1][0], outerRing[oi + 1][1],
+              cosLat
+            );
+            if (pr.dist2 < best.dist2) {
+              best = { dist2: pr.dist2, hIdx: hi, oIdx: oi, oPt: [pr.x, pr.y], t: pr.t };
+            }
+          }
+        }
+        return best;
+      }
+
+      function spliceHoleWithSlit(outerIn, holeIn) {
+        const O = ensureRingWinding(outerIn, true);
+        const H = ensureRingWinding(holeIn, false);
+        const cosLat = Math.cos(H[0][1] * Math.PI / 180);
+        const oN = O.length - 1, hN = H.length - 1;
+        const best = djiMinDistHoleToOuter(O, H);
+        const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+        const oA = O[best.oIdx], oB = O[best.oIdx + 1];
+        const oSegLen = djiPtDistM(oA, oB, cosLat);
+        const oHalfT = oSegLen > 0.1 ? Math.min(0.15, 0.5 / oSegLen) : 0;
+        let tEnter = best.t - oHalfT, tExit = best.t + oHalfT;
+        if (tEnter < 0.01) { tEnter = 0.01; tExit = Math.min(0.99, tEnter + 2 * oHalfT); }
+        if (tExit > 0.99) { tExit = 0.99; tEnter = Math.max(0.01, tExit - 2 * oHalfT); }
+        const oEnter = lerp(oA, oB, tEnter);
+        const oExit = lerp(oA, oB, tExit);
+
+        const hPrev = H[(best.hIdx - 1 + hN) % hN];
+        const hCurr = H[best.hIdx];
+        const hNext = H[(best.hIdx + 1) % hN];
+        const lenPrev = djiPtDistM(hPrev, hCurr, cosLat);
+        const lenNext = djiPtDistM(hCurr, hNext, cosLat);
+        const hBefore = lerp(hCurr, hPrev, lenPrev > 0.1 ? Math.min(0.15, 0.5 / lenPrev) : 0.05);
+        const hAfter = lerp(hCurr, hNext, lenNext > 0.1 ? Math.min(0.15, 0.5 / lenNext) : 0.05);
+
+        const out = [];
+        for (let i = 0; i <= best.oIdx; i++) out.push(O[i]);
+        out.push(oEnter);
+        out.push(hAfter);
+        for (let k = 1; k < hN; k++) out.push(H[(best.hIdx + k) % hN]);
+        out.push(hBefore);
+        out.push(oExit);
+        for (let i = best.oIdx + 1; i < oN; i++) out.push(O[i]);
+        out.push([out[0][0], out[0][1]]);
+        return cleanLinearRing(out);
+      }
+
+      function resolvePolygonHolesForDji(rings, holeMode) {
+        const cleanOuter = cleanLinearRing(rings[0]);
+        if (!cleanOuter) return { ring: null, holesProcessed: 0 };
+        const cleanHoles = [];
+        for (let i = 1; i < rings.length; i++) {
+          const h = cleanLinearRing(rings[i]);
+          if (h && djiRingAreaM2(h) >= 10) cleanHoles.push(h);
+        }
+        if (cleanHoles.length === 0) return { ring: ensureRingWinding(cleanOuter, true), holesProcessed: 0 };
+        if (holeMode === 'strip') return { ring: ensureRingWinding(cleanOuter, true), holesProcessed: cleanHoles.length };
+
+        // Splice holes one by one, always choosing the remaining hole closest to the current outer ring
+        let currentOuter = ensureRingWinding(cleanOuter, true);
+        const remaining = cleanHoles.slice();
+        let processed = 0;
+        while (remaining.length > 0) {
+          let bestIdx = 0, bestDist2 = Infinity;
+          for (let i = 0; i < remaining.length; i++) {
+            const d = djiMinDistHoleToOuter(currentOuter, remaining[i]).dist2;
+            if (d < bestDist2) { bestDist2 = d; bestIdx = i; }
+          }
+          const hole = remaining.splice(bestIdx, 1)[0];
+          const spliced = spliceHoleWithSlit(currentOuter, hole);
+          if (spliced && countRingSelfIntersections(spliced) === 0) {
+            currentOuter = spliced;
+          }
+          processed++;
+        }
+        return { ring: currentOuter, holesProcessed: processed };
+      }
+
+      function extractDjiPolygons(feat, opts) {
+        const cfg = Object.assign({ holeMode: 'slit', minAreaM2: 50 }, opts || {});
+        const rawRingSets = [];
+        const collect = (node) => {
+          if (!node) return;
+          if (node.type === 'FeatureCollection' && Array.isArray(node.features)) {
+            node.features.forEach(collect);
+          } else if (node.type === 'Feature' && node.geometry) {
+            collect(node.geometry);
+          } else if (node.type === 'Polygon' && Array.isArray(node.coordinates)) {
+            rawRingSets.push(node.coordinates);
+          } else if (node.type === 'MultiPolygon' && Array.isArray(node.coordinates)) {
+            node.coordinates.forEach(r => rawRingSets.push(r));
+          }
+        };
+        collect(feat);
+
+        const all = [];
+        let holesProcessed = 0;
+        rawRingSets.forEach(rings => {
+          const res = resolvePolygonHolesForDji(rings, cfg.holeMode);
+          holesProcessed += res.holesProcessed;
+          if (res.ring) {
+            const areaM2 = djiRingAreaM2(res.ring);
+            all.push({ ring: res.ring, areaM2, areaKm2: areaM2 / 1e6 });
+          }
+        });
+        all.sort((a, b) => b.areaM2 - a.areaM2);
+        const kept = all.filter(p => p.areaM2 >= cfg.minAreaM2);
+        const polygons = kept.length > 0 ? kept : (all.length > 0 ? [all[0]] : []);
+        const filteredSlivers = Math.max(0, all.length - polygons.length);
+        return { polygons, filteredSlivers, holesProcessed };
+      }
+
+      function buildDjiSinglePolygonKml(name, ring) {
+        const coordsStr = ring.map(c => c[0].toFixed(7) + ',' + c[1].toFixed(7) + ',0').join(' ');
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <Placemark>
+      <name>${escapeXml(name)}</name>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>${coordsStr}</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>`;
+      }
+
+      async function exportDjiKmlBundle(items, zipBaseName) {
+        if (!items || items.length === 0) return { count: 0, mode: 'none' };
+        if (items.length === 1) {
+          const it = items[0];
+          const kml = buildDjiSinglePolygonKml(it.displayName, it.ring);
+          const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+          const fname = sanitizeDjiFilename(it.baseName) + '_DJI.kml';
+          downloadBlob(blob, fname);
+          return { count: 1, mode: 'kml', filename: fname };
+        }
+        if (typeof JSZip !== 'undefined') {
+          const zip = new JSZip();
+          const usedNames = new Set();
+          items.forEach((it, idx) => {
+            let fname = sanitizeDjiFilename(it.baseName) + '.kml';
+            if (usedNames.has(fname)) fname = sanitizeDjiFilename(it.baseName) + '_' + (idx + 1) + '.kml';
+            usedNames.add(fname);
+            zip.file(fname, buildDjiSinglePolygonKml(it.displayName, it.ring));
+          });
+          zip.file('00_DJI_KML匯入說明.txt', [
+            'DJI 專用測區邊界 KML 匯入說明（適用 M3E / M4E / M30 / M350 / DJI Pilot 2）',
+            '======================================================================',
+            `共包含 ${items.length} 份獨立的單一多邊形 KML 檔案。`,
+            '',
+            '使用步驟：',
+            '1. 請先在電腦或手機上「解壓縮」此 ZIP 檔。',
+            '2. 將解壓出來的 .kml 檔案複製至 SD 卡或遙控器內部儲存空間。',
+            '   （請勿將 ZIP 重新命名為 .kmz，DJI Pilot 2 匯入測區僅支援純 .kml）',
+            '3. 在 DJI Pilot 2 -> 航線 -> 匯入 KML -> 選擇建圖航拍（或傾斜攝影）即可讀取。',
+            '',
+            '檔案清單：',
+            ...items.map((it, i) => `  ${i + 1}. ${sanitizeDjiFilename(it.baseName)}.kml (${it.areaKm2.toFixed(3)} km²)`)
+          ].join('\r\n'));
+          const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+          const zname = sanitizeDjiFilename(zipBaseName) + `_DJI_KML共${items.length}份.zip`;
+          downloadBlob(blob, zname);
+          return { count: items.length, mode: 'zip', filename: zname };
+        }
+        items.forEach((it, idx) => {
+          setTimeout(() => {
+            const kml = buildDjiSinglePolygonKml(it.displayName, it.ring);
+            const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+            downloadBlob(blob, sanitizeDjiFilename(it.baseName) + '_DJI.kml');
+          }, idx * 260);
+        });
+        return { count: items.length, mode: 'multi_kml' };
       }
 
       // ==========================================
@@ -9003,13 +9342,39 @@
         const res = computeGapSelection();
         document.getElementById('gapPreviewArea').textContent = `${res.gapA.toFixed(3)} km²`;
         document.getElementById('gapPreviewPct').textContent = `${res.pct.toFixed(1)}%`;
+        const fmtEl = document.getElementById('selGapFormat');
+        const wrapDji = document.getElementById('wrapGapDjiOptions');
+        const hintEl = document.getElementById('gapDjiPreviewHint');
+        const holeModeEl = document.getElementById('selGapDjiHoleMode');
+        const isDji = !fmtEl || fmtEl.value === 'dji';
+        if (wrapDji) wrapDji.classList.toggle('hidden', !isDji);
+        if (isDji && hintEl) {
+          if (!res.gapFeat || res.gapA < 0.0001) {
+            hintEl.textContent = '目前無剩餘待飛缺口。';
+          } else {
+            const djiRes = extractDjiPolygons(res.gapFeat, { holeMode: holeModeEl ? holeModeEl.value : 'slit', minAreaM2: 50 });
+            const notes = [];
+            if (djiRes.filteredSlivers > 0) notes.push(`自動濾除 ${djiRes.filteredSlivers} 塊 <50 m² 碎屑`);
+            if (djiRes.holesProcessed > 0) {
+              notes.push((holeModeEl && holeModeEl.value === 'strip')
+                ? `已移除 ${djiRes.holesProcessed} 個內洞`
+                : `已單線切縫處理 ${djiRes.holesProcessed} 個內洞`);
+            }
+            const noteStr = notes.length ? `（${notes.join('、')}）` : '';
+            hintEl.textContent = djiRes.polygons.length === 1
+              ? `DJI 輸出預覽：將直接下載 1 份純 KML 檔${noteStr}，可直接拷貝進 DJI 遙控器（M3E / M4E）。`
+              : `DJI 輸出預覽：偵測到 ${djiRes.polygons.length} 塊分離區域，將自動拆成 ${djiRes.polygons.length} 份獨立 KML 並打包為 ZIP${noteStr}。`;
+          }
+        }
       }
 
       document.getElementById('btnOpenGapModal').addEventListener('click', openGapExportModal);
       document.getElementById('selGapZone').addEventListener('change', updateGapPreview);
       document.getElementById('selGapLayer').addEventListener('change', updateGapPreview);
+      document.getElementById('selGapFormat').addEventListener('change', updateGapPreview);
+      document.getElementById('selGapDjiHoleMode').addEventListener('change', updateGapPreview);
 
-      document.getElementById('btnConfirmExportGap').addEventListener('click', function () {
+      document.getElementById('btnConfirmExportGap').addEventListener('click', async function () {
         const proj = getActiveProject();
         if (!proj) return;
         const res = computeGapSelection();
@@ -9021,6 +9386,36 @@
         const zLabel = res.zSel === 'ALL' ? '全區' : (zObj ? zObj.name : res.zSel);
         const mObj = proj.modes.find(m => m.id === res.lSel);
         const lLabel = getModeFullLabel(mObj);
+        const fmt = (document.getElementById('selGapFormat') || {}).value || 'dji';
+
+        if (fmt === 'dji') {
+          try {
+            const holeMode = (document.getElementById('selGapDjiHoleMode') || {}).value || 'slit';
+            const djiRes = extractDjiPolygons(res.gapFeat, { holeMode, minAreaM2: 50 });
+            if (djiRes.polygons.length === 0) {
+              showToast('待飛缺口無有效多邊形可匯出', 'error');
+              return;
+            }
+            const prefix = `待飛缺口_${proj.name}_${zLabel}_${lLabel}_${todayStr()}`;
+            const items = djiRes.polygons.map((p, idx) => ({
+              baseName: djiRes.polygons.length === 1 ? prefix : `${prefix}_第${idx + 1}塊_${p.areaKm2.toFixed(3)}km2`,
+              displayName: djiRes.polygons.length === 1 ? `${zLabel}_${lLabel}` : `${zLabel}_${lLabel}_第${idx + 1}塊`,
+              ring: p.ring,
+              areaKm2: p.areaKm2
+            }));
+            const out = await exportDjiKmlBundle(items, prefix);
+            closeModal('modalGap');
+            if (out.mode === 'zip') {
+              showToast(`已下載 DJI 專用 KML 壓縮包（共 ${out.count} 份獨立 KML，請解壓後拷貝 .kml 進 DJI 遙控器）`, 'success');
+            } else {
+              showToast(`已下載 DJI 專用純 KML（剩餘 ${res.gapA.toFixed(3)} km²）`, 'success');
+            }
+          } catch (err) {
+            showToast('匯出 DJI KML 失敗：' + err.message, 'error');
+          }
+          return;
+        }
+
         const kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
@@ -9037,7 +9432,7 @@
         const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
         downloadBlob(blob, `待飛缺口_${sanitizeFilename(proj.name)}_${sanitizeFilename(zLabel)}_${sanitizeFilename(lLabel)}_${todayStr()}.kml`);
         closeModal('modalGap');
-        showToast(`已下載待飛缺口 KML（剩餘 ${res.gapA.toFixed(3)} km²）`, 'success');
+        showToast(`已下載標準 Google Earth 待飛缺口 KML（剩餘 ${res.gapA.toFixed(3)} km²）`, 'success');
       });
 
       // KMZ Modal
@@ -9153,6 +9548,79 @@
           const m = proj.modes.find(x => x.id === el.value);
           el.checked = Boolean(m && m.tag === tag);
         });
+      });
+
+      document.getElementById('btnConfirmExportDjiKml').addEventListener('click', async function () {
+        const proj = getActiveProject();
+        if (!proj || !computed) return;
+        const opts = {
+          includeMaster: document.getElementById('chkKmzMaster').checked,
+          zoneIds: Array.from(document.querySelectorAll('input[name="kmzZoneChk"]:checked')).map(el => el.value),
+          includeNfz: document.getElementById('chkKmzNfz').checked,
+          layerIds: Array.from(document.querySelectorAll('input[name="kmzLayerChk"]:checked')).map(el => el.value),
+          includeGaps: document.getElementById('chkKmzIncludeGaps').checked,
+          includeCircles: document.getElementById('chkKmzCircles').checked
+        };
+        const holeMode = (document.getElementById('selKmzDjiHoleMode') || {}).value || 'slit';
+        const items = [];
+        const addFeatItems = (labelBase, displayBase, feat) => {
+          if (!feat) return;
+          const djiRes = extractDjiPolygons(feat, { holeMode, minAreaM2: 50 });
+          djiRes.polygons.forEach((p, idx) => {
+            const suffix = djiRes.polygons.length > 1 ? `_第${idx + 1}塊` : '';
+            items.push({
+              baseName: `${proj.name}_${labelBase}${suffix}`,
+              displayName: `${displayBase}${suffix}`,
+              ring: p.ring,
+              areaKm2: p.areaKm2
+            });
+          });
+        };
+
+        if (opts.includeMaster && proj.masterBoundary) {
+          addFeatItems('總區域邊界', proj.masterBoundaryName || proj.name, proj.masterBoundary);
+        }
+        const zoneSet = new Set(opts.zoneIds);
+        proj.zones.filter(z => zoneSet.has(z.id) && computed.zoneStats[z.id] && computed.zoneStats[z.id].rawFeat).forEach(z => {
+          addFeatItems(z.name, z.name, computed.zoneStats[z.id].rawFeat);
+        });
+        if (opts.includeNfz) {
+          proj.nfzList.filter(n => n.feature).forEach((n, idx) => {
+            addFeatItems(`不用飛區_${n.name || (idx + 1)}`, n.name || `不用飛區${idx + 1}`, n.feature);
+          });
+        }
+        const layerSet = new Set(opts.layerIds);
+        proj.modes.filter(m => layerSet.has(m.id)).forEach(m => {
+          const ls = computed.layerStats[m.id];
+          const ml = getModeFullLabel(m);
+          if (ls && ls.unionFeat) addFeatItems(`已完成_${ml}`, `已完成_${ml}`, ls.unionFeat);
+          if (opts.includeGaps && computed.allEffUnion) {
+            const gapFeat = safeDifference(computed.allEffUnion, ls ? ls.unionFeat : null);
+            if (gapFeat && areaKm2(gapFeat) > 0.0001) addFeatItems(`待飛缺口_${ml}`, `待飛缺口_${ml}`, gapFeat);
+          }
+        });
+        if (opts.includeCircles) {
+          (proj.planningCircles || []).forEach((c, idx) => {
+            const polyFeat = getPlanningShapeFeature(c);
+            if (polyFeat) addFeatItems(`規劃區_${c.name || (idx + 1)}`, c.name || `規劃區${idx + 1}`, polyFeat);
+          });
+        }
+
+        if (items.length === 0) {
+          showToast('請至少勾選 1 個包含多邊形範圍的項目（DJI 匯出不支援純點位）', 'error');
+          return;
+        }
+        try {
+          const out = await exportDjiKmlBundle(items, `${proj.name}_DJI測區_${todayStr()}`);
+          closeModal('modalExportKmz');
+          if (out.mode === 'zip') {
+            showToast(`已下載 DJI 專用 KML 壓縮包（共 ${out.count} 份獨立 .kml，解壓後即可拷貝進 DJI 遙控器）`, 'success');
+          } else {
+            showToast(`已下載 DJI 專用純 KML（${out.filename}），可直接匯入 DJI Pilot 2！`, 'success');
+          }
+        } catch (err) {
+          showToast('匯出 DJI KML 失敗：' + err.message, 'error');
+        }
       });
 
       document.getElementById('btnConfirmExportKmz').addEventListener('click', async function () {
